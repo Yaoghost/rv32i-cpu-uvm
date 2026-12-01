@@ -1,0 +1,20 @@
+[1] ALU                       DONE
+[2] Register File             DONE
+[3] Immediate Generator       NEXT
+[4] Decoder                   TODO
+[5] Control Unit              TODO
+[6] Branch Unit               TODO
+[7] PC / Next-PC Logic        TODO
+[8] Single-Cycle CPU          TODO
+[9] Load / Store Unit         TODO
+[10] Complete RV32I           TODO
+[11] Pipeline Registers       TODO
+[12] 5-Stage Pipeline         TODO
+[13] Forwarding               TODO
+[14] Hazard Detection         TODO
+[15] Flush Logic              TODO
+[16] Assertions               TODO
+[17] UVM Agents               TODO
+[18] Reference Model          TODO
+[19] Scoreboard               TODO
+[20] Coverage / Regression    TODO
