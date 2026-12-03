@@ -1,9 +1,9 @@
 [1] ALU                       DONE
 [2] Register File             DONE
-[3] Immediate Generator       NEXT
-[4] Decoder                   TODO
-[5] Control Unit              TODO
-[6] Branch Unit               TODO
+[3] Immediate Generator       DONE (not yet simulated)
+[4] Decoder                   DONE (not yet simulated)
+[5] Control Unit              DONE (not yet simulated)
+[6] Branch Unit               NEXT
 [7] PC / Next-PC Logic        TODO
 [8] Single-Cycle CPU          TODO
 [9] Load / Store Unit         TODO
