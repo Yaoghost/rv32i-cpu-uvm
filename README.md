@@ -11,31 +11,41 @@ Implemented RTL:
 - Immediate generator
 - Instruction field decoder
 - Main control unit
+- Branch comparison unit
+- Program counter register
+- Next-PC selection logic
+- Load/store unit
 
 Implemented unit-level testbenches:
 - ALU
 - Register file
+- Immediate generator
+- Decoder
+- Control unit
 
-Planned next:
-- Branch comparison unit
-- PC / next-PC logic
-- Immediate-generator, decoder, and control-unit unit tests
-- Load/store unit
+Current milestone:
 - Single-cycle CPU integration
+
+Planned after single-cycle integration:
+- Full RV32I instruction testing
 - 5-stage pipeline
 - Forwarding and hazard handling
 - Assertions
-- UVM agents, sequences, reference model, scoreboard, and functional coverage
+- UVM agents and sequences
+- Architectural reference model
+- Scoreboard
+- Functional coverage
+- Regression
 
 ## Architecture target
 
-The first complete core will be a single-cycle RV32I processor. The design will then be converted into a classic 5-stage pipeline:
+The first complete core is a single-cycle RV32I processor. The design will then be converted into a classic 5-stage in-order pipeline:
 
 IF -> ID -> EX -> MEM -> WB
 
 ## Major build path
 
-ALU -> Register File -> Immediate Generator -> Decoder -> Control -> Branch/PC Logic -> Single-Cycle CPU -> Load/Store -> Full RV32I -> 5-Stage Pipeline -> Forwarding/Hazards -> Assertions -> UVM -> Reference Model -> Scoreboard -> Coverage -> Regression
+ALU -> Register File -> Immediate Generator -> Decoder -> Control -> Branch/PC Logic -> Load/Store -> Single-Cycle CPU -> Full RV32I -> 5-Stage Pipeline -> Forwarding/Hazards -> Assertions -> UVM -> Reference Model -> Scoreboard -> Coverage -> Regression
 
 ## Simulation
 
