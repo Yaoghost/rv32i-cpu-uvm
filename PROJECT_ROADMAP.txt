@@ -3,10 +3,10 @@
 [3] Immediate Generator       DONE (not yet simulated)
 [4] Decoder                   DONE (not yet simulated)
 [5] Control Unit              DONE (not yet simulated)
-[6] Branch Unit               NEXT
-[7] PC / Next-PC Logic        TODO
-[8] Single-Cycle CPU          TODO
-[9] Load / Store Unit         TODO
+[6] Branch Unit               DONE (not yet simulated)
+[7] PC / Next-PC Logic        DONE (not yet simulated)
+[8] Load / Store Unit         DONE (not yet simulated)
+[9] Single-Cycle CPU          NEXT
 [10] Complete RV32I           TODO
 [11] Pipeline Registers       TODO
 [12] 5-Stage Pipeline         TODO
