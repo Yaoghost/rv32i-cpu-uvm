@@ -6,8 +6,8 @@
 [6] Branch Unit               DONE (not yet simulated)
 [7] PC / Next-PC Logic        DONE (not yet simulated)
 [8] Load / Store Unit         DONE (not yet simulated)
-[9] Single-Cycle CPU          NEXT
-[10] Complete RV32I           TODO
+[9] Single-Cycle CPU          DONE (not yet simulated)
+[10] Complete RV32I           NEXT
 [11] Pipeline Registers       TODO
 [12] 5-Stage In-Order CPU     TODO
 [13] Forwarding               TODO
