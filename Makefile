@@ -1,4 +1,4 @@
-.PHONY: alu regfile imm decoder control clean
+.PHONY: alu regfile imm decoder control cpu clean
 
 alu:
 	xrun -sv rtl/riscv_pkg.sv rtl/core/alu.sv tb/unit/alu_tb.sv
@@ -17,3 +17,19 @@ control:
 
 clean:
 	rm -rf xcelium.d xrun.history xrun.log waves.shm
+
+cpu:
+	xrun -sv \
+		rtl/riscv_pkg.sv \
+		rtl/core/alu.sv \
+		rtl/core/register_file.sv \
+		rtl/core/immediate_gen.sv \
+		rtl/core/decoder.sv \
+		rtl/core/control_unit.sv \
+		rtl/core/branch_unit.sv \
+		rtl/core/pc_unit.sv \
+		rtl/core/next_pc_logic.sv \
+		rtl/core/load_store_unit.sv \
+		rtl/core/writeback_mux.sv \
+		rtl/core/cpu_single_cycle.sv \
+		tb/unit/cpu_single_cycle_tb.sv
