@@ -2,6 +2,29 @@
 
 A SystemVerilog implementation of an RV32I RISC-V processor with a verification environment that will grow from directed unit tests into a full UVM-based flow.
 
+## Project goal
+
+The project is intentionally staged from a simple architectural implementation toward a high-performance out-of-order CPU:
+
+1. Complete a working single-cycle RV32I core
+2. Convert the design into a classic 5-stage in-order pipeline
+3. Add forwarding, hazard handling, branch flushing, and assertions
+4. Build a UVM verification environment with agents, sequences, an architectural reference model, a scoreboard, functional coverage, and regressions
+5. Extend the microarchitecture toward a superscalar out-of-order design
+
+The long-term OoO architecture target includes:
+- Register renaming
+- Physical register file
+- Free list
+- Dispatch
+- Issue queue / reservation stations
+- Reorder buffer (ROB)
+- Multiple execution units
+- Load/store queue
+- In-order retirement / commit
+- Branch prediction and speculative execution
+- Recovery on branch misprediction
+
 ## Current status
 
 Implemented RTL:
@@ -26,26 +49,13 @@ Implemented unit-level testbenches:
 Current milestone:
 - Single-cycle CPU integration
 
-Planned after single-cycle integration:
-- Full RV32I instruction testing
-- 5-stage pipeline
-- Forwarding and hazard handling
-- Assertions
-- UVM agents and sequences
-- Architectural reference model
-- Scoreboard
-- Functional coverage
-- Regression
+## Architecture progression
 
-## Architecture target
-
-The first complete core is a single-cycle RV32I processor. The design will then be converted into a classic 5-stage in-order pipeline:
-
-IF -> ID -> EX -> MEM -> WB
-
-## Major build path
-
-ALU -> Register File -> Immediate Generator -> Decoder -> Control -> Branch/PC Logic -> Load/Store -> Single-Cycle CPU -> Full RV32I -> 5-Stage Pipeline -> Forwarding/Hazards -> Assertions -> UVM -> Reference Model -> Scoreboard -> Coverage -> Regression
+Single-Cycle RV32I
+-> 5-Stage In-Order Pipeline
+-> Forwarding / Hazards / Branch Handling
+-> UVM Verification
+-> Superscalar / Out-of-Order RV32I
 
 ## Simulation
 
