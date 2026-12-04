@@ -57,4 +57,13 @@ package riscv_pkg;
         WB_PC4
     } wb_sel_t;
 
+    typedef enum logic [2:0] {
+        BR_EQ,
+        BR_NE,
+        BR_LT,
+        BR_GE,
+        BR_LTU,
+        BR_GEU
+    } branch_op_t;
+
 endpackage
