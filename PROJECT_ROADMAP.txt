@@ -9,7 +9,7 @@
 [9] Single-Cycle CPU          NEXT
 [10] Complete RV32I           TODO
 [11] Pipeline Registers       TODO
-[12] 5-Stage Pipeline         TODO
+[12] 5-Stage In-Order CPU     TODO
 [13] Forwarding               TODO
 [14] Hazard Detection         TODO
 [15] Flush Logic              TODO
@@ -18,3 +18,15 @@
 [18] Reference Model          TODO
 [19] Scoreboard               TODO
 [20] Coverage / Regression    TODO
+[21] Branch Prediction        TODO
+[22] Superscalar Frontend     TODO
+[23] Register Renaming        TODO
+[24] Physical Register File   TODO
+[25] Free List                TODO
+[26] Dispatch                 TODO
+[27] Issue Queue              TODO
+[28] Reorder Buffer           TODO
+[29] Load / Store Queue       TODO
+[30] OoO Execution            TODO
+[31] In-Order Commit          TODO
+[32] Speculation Recovery     TODO
