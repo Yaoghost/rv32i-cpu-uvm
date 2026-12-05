@@ -47,7 +47,8 @@ Implemented unit-level testbenches:
 - Control unit
 
 Current milestone:
-- Single-cycle CPU integration
+- Single-cycle CPU integration complete
+- End-to-end Xcelium smoke test PASS (`ADDI`, `ADD`, `SW`, `LW`, taken `BEQ`)
 
 ## Architecture progression
 
