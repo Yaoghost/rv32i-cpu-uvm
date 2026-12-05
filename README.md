@@ -49,6 +49,7 @@ Implemented unit-level testbenches:
 Current milestone:
 - Single-cycle CPU integration complete
 - End-to-end Xcelium smoke test PASS (`ADDI`, `ADD`, `SW`, `LW`, taken `BEQ`)
+- RV32I integer execution regression PASS across register-register ALU, immediate ALU, loads, stores, all six conditional branches, `LUI`, `AUIPC`, `JAL`, and `JALR`
 
 ## Architecture progression
 
@@ -65,3 +66,22 @@ Xcelium targets are included in the Makefile for environments with Cadence tools
 `make alu`
 
 `make regfile`
+
+
+## Verification status
+
+The current single-cycle core has passed an Xcelium directed regression covering the main RV32I integer execution datapath.
+
+Verified instruction groups:
+- R-type integer ALU operations
+- I-type integer ALU operations
+- LB, LH, LW, LBU, LHU
+- SB, SH, SW
+- BEQ, BNE, BLT, BGE, BLTU, BGEU
+- LUI and AUIPC
+- JAL and JALR
+
+Still planned before claiming strict RV32I completeness:
+- Misaligned load/store detection and architectural handling
+- FENCE handling
+- ECALL / EBREAK trap behavior
