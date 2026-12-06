@@ -118,6 +118,14 @@ module control_unit
                 endcase
             end
 
+            // FENCE orders memory operations. This simple single-cycle core
+            // completes memory operations in program order, so FENCE has no
+            // additional datapath side effect.
+            OPCODE_MISC_MEM: begin
+                if (funct3 != 3'b000)
+                    illegal_instr = 1'b1;
+            end
+
             OPCODE_LOAD: begin
                 mem_read  = 1'b1;
                 reg_write = 1'b1;
@@ -170,6 +178,13 @@ module control_unit
                 jump      = 1'b1;
                 imm_type  = IMM_J;
                 wb_sel    = WB_PC4;
+            end
+
+            OPCODE_SYSTEM: begin
+                // Exact ECALL/EBREAK decoding is handled in the exception
+                // path. Other SYSTEM encodings are rejected there.
+                if (funct3 != 3'b000)
+                    illegal_instr = 1'b1;
             end
 
             OPCODE_JALR: begin
