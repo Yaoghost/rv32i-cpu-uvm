@@ -67,6 +67,60 @@ package riscv_pkg;
         BR_GEU
     } branch_op_t;
 
+    typedef struct packed {
+        logic  valid;
+        word_t pc;
+        word_t instruction;
+    } if_id_t;
+
+    typedef struct packed {
+        logic       valid;
+        word_t      pc;
+        word_t      rs1_data;
+        word_t      rs2_data;
+        word_t      immediate;
+        reg_addr_t  rs1;
+        reg_addr_t  rs2;
+        reg_addr_t  rd;
+        logic [2:0] funct3;
+        alu_op_t    alu_op;
+        op_a_sel_t  op_a_sel;
+        op_b_sel_t  op_b_sel;
+        wb_sel_t    wb_sel;
+        branch_op_t branch_op;
+        logic       reg_write;
+        logic       mem_read;
+        logic       mem_write;
+        logic       branch;
+        logic       jump;
+        logic       jalr;
+        logic       illegal_instr;
+    } id_ex_t;
+
+    typedef struct packed {
+        logic      valid;
+        word_t     pc;
+        word_t     alu_result;
+        word_t     rs2_data;
+        word_t     pc_plus4;
+        reg_addr_t rd;
+        logic [2:0] funct3;
+        wb_sel_t   wb_sel;
+        logic      reg_write;
+        logic      mem_read;
+        logic      mem_write;
+    } ex_mem_t;
+
+    typedef struct packed {
+        logic      valid;
+        word_t     alu_result;
+        word_t     load_data;
+        word_t     pc_plus4;
+        reg_addr_t rd;
+        wb_sel_t   wb_sel;
+        logic      reg_write;
+    } mem_wb_t;
+
     typedef enum logic [3:0] {
         EXC_INSTR_ADDR_MISALIGNED = 4'd0,
         EXC_ILLEGAL_INSTR         = 4'd2,
