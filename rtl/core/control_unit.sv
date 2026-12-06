@@ -188,13 +188,18 @@ module control_unit
             end
 
             OPCODE_JALR: begin
-                reg_write = 1'b1;
-                jump      = 1'b1;
-                jalr      = 1'b1;
-                op_b_sel  = OP_B_IMM;
-                alu_op    = ALU_ADD;
-                imm_type  = IMM_I;
-                wb_sel    = WB_PC4;
+                if (funct3 == 3'b000) begin
+                    reg_write = 1'b1;
+                    jump      = 1'b1;
+                    jalr      = 1'b1;
+                    op_b_sel  = OP_B_IMM;
+                    alu_op    = ALU_ADD;
+                    imm_type  = IMM_I;
+                    wb_sel    = WB_PC4;
+                end
+                else begin
+                    illegal_instr = 1'b1;
+                end
             end
 
             default: begin
