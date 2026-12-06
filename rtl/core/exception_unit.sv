@@ -5,6 +5,7 @@ module exception_unit
     input  logic             misaligned_access,
     input  logic             is_load,
     input  logic             is_store,
+    input  logic             instr_addr_misaligned,
     input  logic             ecall,
     input  logic             ebreak,
 
@@ -19,6 +20,10 @@ module exception_unit
         if (illegal_instr) begin
             trap_taken = 1'b1;
             trap_cause = EXC_ILLEGAL_INSTR;
+        end
+        else if (instr_addr_misaligned) begin
+            trap_taken = 1'b1;
+            trap_cause = EXC_INSTR_ADDR_MISALIGNED;
         end
         else if (ebreak) begin
             trap_taken = 1'b1;
