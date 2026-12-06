@@ -82,6 +82,7 @@ Verified instruction groups:
 - JAL and JALR
 
 Still planned before claiming strict RV32I completeness:
-- Misaligned load/store detection and architectural handling
+- Misaligned load/store detection and side-effect suppression implemented; directed Xcelium test pending
+- Architectural trap redirection/cause handling still planned
 - FENCE handling
 - ECALL / EBREAK trap behavior
