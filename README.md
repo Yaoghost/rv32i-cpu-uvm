@@ -39,6 +39,7 @@ Implemented RTL:
 - Next-PC selection logic
 - Load/store unit
 - Trap / exception control with `mepc`, `mcause`, and fixed trap vector
+- Pipeline stage payload types and IF/ID, ID/EX, EX/MEM, MEM/WB registers
 
 Implemented unit-level testbenches:
 - ALU
