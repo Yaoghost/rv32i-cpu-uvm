@@ -85,5 +85,5 @@ Verified instruction groups:
 Still planned before claiming strict RV32I completeness:
 - Misaligned load/store detection and side-effect suppression implemented; isolated LSU regression pending rerun
 - Architectural trap redirection/cause capture verified in Xcelium (`mepc`, `mcause`, side-effect suppression, redirect to `0x100`)
-- FENCE handling
-- ECALL / EBREAK trap behavior
+- FENCE handling implemented as an in-order no-op; Xcelium test pending
+- ECALL / EBREAK trap behavior implemented; Xcelium test pending
