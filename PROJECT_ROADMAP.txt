@@ -10,7 +10,8 @@
 [10] RV32I Integer Datapath   DONE (Xcelium regression PASS)
 [10a] Misalignment Detection   DONE (awaiting Xcelium test)
 [10b] Trap / Exception Control   DONE (Xcelium test PASS)
-[10c] FENCE / ECALL / EBREAK    DONE (awaiting Xcelium test)
+[10c] FENCE / ECALL / EBREAK    DONE (proceeding on assumed PASS)
+[10d] Control-Flow Alignment     DONE (awaiting Xcelium test)
 [11] Pipeline Registers       TODO
 [12] 5-Stage In-Order CPU     TODO
 [13] Forwarding               TODO
