@@ -66,4 +66,11 @@ package riscv_pkg;
         BR_GEU
     } branch_op_t;
 
+    typedef enum logic [3:0] {
+        EXC_INSTR_ADDR_MISALIGNED = 4'd0,
+        EXC_ILLEGAL_INSTR         = 4'd2,
+        EXC_LOAD_ADDR_MISALIGNED  = 4'd4,
+        EXC_STORE_ADDR_MISALIGNED = 4'd6
+    } exception_cause_t;
+
 endpackage
