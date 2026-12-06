@@ -38,6 +38,7 @@ Implemented RTL:
 - Program counter register
 - Next-PC selection logic
 - Load/store unit
+- Trap / exception control with `mepc`, `mcause`, and fixed trap vector
 
 Implemented unit-level testbenches:
 - ALU
@@ -83,6 +84,6 @@ Verified instruction groups:
 
 Still planned before claiming strict RV32I completeness:
 - Misaligned load/store detection and side-effect suppression implemented; directed Xcelium test pending
-- Architectural trap redirection/cause handling still planned
+- Architectural trap redirection/cause capture implemented; directed Xcelium test pending
 - FENCE handling
 - ECALL / EBREAK trap behavior
