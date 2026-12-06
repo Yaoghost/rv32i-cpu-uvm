@@ -1,4 +1,4 @@
-.PHONY: alu regfile imm decoder control cpu rv32i-regression misaligned trap clean
+.PHONY: alu regfile imm decoder control cpu rv32i-regression misaligned trap system clean
 
 alu:
 	xrun -sv rtl/riscv_pkg.sv rtl/core/alu.sv tb/unit/alu_tb.sv
@@ -77,3 +77,21 @@ trap:
 		rtl/core/cpu_single_cycle.sv \
 		tb/unit/trap_exception_tb.sv \
 		-top trap_exception_tb
+
+system:
+	xrun -sv \
+		rtl/riscv_pkg.sv \
+		rtl/core/alu.sv \
+		rtl/core/register_file.sv \
+		rtl/core/immediate_gen.sv \
+		rtl/core/decoder.sv \
+		rtl/core/control_unit.sv \
+		rtl/core/branch_unit.sv \
+		rtl/core/pc_unit.sv \
+		rtl/core/next_pc_logic.sv \
+		rtl/core/load_store_unit.sv \
+		rtl/core/exception_unit.sv \
+		rtl/core/writeback_mux.sv \
+		rtl/core/cpu_single_cycle.sv \
+		tb/unit/system_instr_tb.sv \
+		-top system_instr_tb
