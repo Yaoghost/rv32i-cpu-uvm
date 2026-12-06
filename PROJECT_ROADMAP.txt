@@ -12,7 +12,7 @@
 [10b] Trap / Exception Control   DONE (Xcelium test PASS)
 [10c] FENCE / ECALL / EBREAK    DONE (proceeding on assumed PASS)
 [10d] Control-Flow Alignment     DONE (awaiting Xcelium test)
-[11] Pipeline Registers       TODO
+[11] Pipeline Registers       DONE (awaiting Xcelium test)
 [12] 5-Stage In-Order CPU     TODO
 [13] Forwarding               TODO
 [14] Hazard Detection         TODO
