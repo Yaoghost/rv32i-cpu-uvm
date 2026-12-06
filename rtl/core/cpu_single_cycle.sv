@@ -14,7 +14,8 @@ module cpu_single_cycle
     output logic dmem_we,
     output logic dmem_re,
 
-    output logic illegal_instr_o
+    output logic illegal_instr_o,
+    output logic misaligned_access_o
 );
 
     word_t pc, next_pc, pc_plus4, branch_jump_target;
@@ -33,6 +34,7 @@ module cpu_single_cycle
     logic branch_taken;
     logic illegal_instr;
     logic illegal_mem_op;
+    logic misaligned_access;
 
     alu_op_t alu_op;
     imm_type_t imm_type;
@@ -43,9 +45,10 @@ module cpu_single_cycle
 
     assign imem_addr = pc;
     assign dmem_addr = alu_result;
-    assign dmem_we   = mem_write && !illegal_instr && !illegal_mem_op;
-    assign dmem_re   = mem_read  && !illegal_instr && !illegal_mem_op;
-    assign illegal_instr_o = illegal_instr || illegal_mem_op;
+    assign dmem_we   = mem_write && !illegal_instr && !illegal_mem_op && !misaligned_access;
+    assign dmem_re   = mem_read  && !illegal_instr && !illegal_mem_op && !misaligned_access;
+    assign illegal_instr_o     = illegal_instr || illegal_mem_op;
+    assign misaligned_access_o = misaligned_access;
 
     always_comb begin
         case (op_a_sel)
@@ -111,7 +114,7 @@ module cpu_single_cycle
         .rs2_addr (rs2),
         .rs1_data (rs1_data),
         .rs2_data (rs2_data),
-        .rd_we    (reg_write && !illegal_instr && !illegal_mem_op),
+        .rd_we    (reg_write && !illegal_instr && !illegal_mem_op && !misaligned_access),
         .rd_addr  (rd),
         .rd_data  (wb_data)
     );
@@ -152,8 +155,9 @@ module cpu_single_cycle
         .mem_rdata      (dmem_rdata),
         .load_data      (load_data),
         .mem_wdata      (dmem_wdata),
-        .mem_wstrb      (dmem_wstrb),
-        .illegal_mem_op (illegal_mem_op)
+        .mem_wstrb          (dmem_wstrb),
+        .illegal_mem_op     (illegal_mem_op),
+        .misaligned_access  (misaligned_access)
     );
 
     writeback_mux u_wb (
