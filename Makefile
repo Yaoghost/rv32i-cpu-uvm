@@ -56,18 +56,7 @@ rv32i-regression:
 misaligned:
 	xrun -sv \
 		rtl/riscv_pkg.sv \
-		rtl/core/alu.sv \
-		rtl/core/register_file.sv \
-		rtl/core/immediate_gen.sv \
-		rtl/core/decoder.sv \
-		rtl/core/control_unit.sv \
-		rtl/core/branch_unit.sv \
-		rtl/core/pc_unit.sv \
-		rtl/core/next_pc_logic.sv \
 		rtl/core/load_store_unit.sv \
-		rtl/core/exception_unit.sv \
-		rtl/core/writeback_mux.sv \
-		rtl/core/cpu_single_cycle.sv \
 		tb/unit/misaligned_access_tb.sv \
 		-top misaligned_access_tb
 
