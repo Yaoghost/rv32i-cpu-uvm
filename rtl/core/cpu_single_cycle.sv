@@ -152,6 +152,8 @@ module cpu_single_cycle
         .branch_taken       (branch_taken),
         .jump               (jump),
         .jalr               (jalr),
+        .trap_taken         (trap_taken),
+        .trap_vector        (TRAP_VECTOR),
         .pc_plus4           (pc_plus4),
         .branch_jump_target (branch_jump_target),
         .next_pc            (next_pc)
