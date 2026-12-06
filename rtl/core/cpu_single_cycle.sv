@@ -15,7 +15,10 @@ module cpu_single_cycle
     output logic dmem_re,
 
     output logic illegal_instr_o,
-    output logic misaligned_access_o
+    output logic misaligned_access_o,
+    output logic trap_taken_o,
+    output word_t mepc_o,
+    output word_t mcause_o
 );
 
     word_t pc, next_pc, pc_plus4, branch_jump_target;
@@ -35,6 +38,11 @@ module cpu_single_cycle
     logic illegal_instr;
     logic illegal_mem_op;
     logic misaligned_access;
+    logic trap_taken;
+    exception_cause_t trap_cause;
+    word_t mepc;
+    word_t mcause;
+    localparam word_t TRAP_VECTOR = 32'h0000_0100;
 
     alu_op_t alu_op;
     imm_type_t imm_type;
@@ -45,10 +53,13 @@ module cpu_single_cycle
 
     assign imem_addr = pc;
     assign dmem_addr = alu_result;
-    assign dmem_we   = mem_write && !illegal_instr && !illegal_mem_op && !misaligned_access;
-    assign dmem_re   = mem_read  && !illegal_instr && !illegal_mem_op && !misaligned_access;
+    assign dmem_we   = mem_write && !trap_taken;
+    assign dmem_re   = mem_read  && !trap_taken;
     assign illegal_instr_o     = illegal_instr || illegal_mem_op;
     assign misaligned_access_o = misaligned_access;
+    assign trap_taken_o        = trap_taken;
+    assign mepc_o              = mepc;
+    assign mcause_o            = mcause;
 
     always_comb begin
         case (op_a_sel)
@@ -114,7 +125,7 @@ module cpu_single_cycle
         .rs2_addr (rs2),
         .rs1_data (rs1_data),
         .rs2_data (rs2_data),
-        .rd_we    (reg_write && !illegal_instr && !illegal_mem_op && !misaligned_access),
+        .rd_we    (reg_write && !trap_taken),
         .rd_addr  (rd),
         .rd_data  (wb_data)
     );
@@ -159,6 +170,26 @@ module cpu_single_cycle
         .illegal_mem_op     (illegal_mem_op),
         .misaligned_access  (misaligned_access)
     );
+
+    exception_unit u_exception (
+        .illegal_instr      (illegal_instr || illegal_mem_op),
+        .misaligned_access  (misaligned_access),
+        .is_load            (mem_read),
+        .is_store           (mem_write),
+        .trap_taken         (trap_taken),
+        .trap_cause         (trap_cause)
+    );
+
+    always_ff @(posedge clk) begin
+        if (!rst_n) begin
+            mepc   <= '0;
+            mcause <= '0;
+        end
+        else if (trap_taken) begin
+            mepc   <= pc;
+            mcause <= {{28{1'b0}}, trap_cause};
+        end
+    end
 
     writeback_mux u_wb (
         .wb_sel     (wb_sel),
