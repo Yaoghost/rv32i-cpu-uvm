@@ -41,6 +41,8 @@ module cpu_single_cycle
     logic ecall;
     logic ebreak;
     logic unsupported_system;
+    logic instr_addr_misaligned;
+    word_t jalr_target;
     logic trap_taken;
     exception_cause_t trap_cause;
     word_t mepc;
@@ -76,6 +78,15 @@ module cpu_single_cycle
 
     assign unsupported_system =
         (opcode == OPCODE_SYSTEM) && !(ecall || ebreak);
+
+    assign jalr_target = (rs1_data + immediate) & 32'hFFFF_FFFE;
+
+    // RV32I without the compressed extension requires 32-bit instruction
+    // alignment. Only taken control transfers can introduce a bad PC here.
+    assign instr_addr_misaligned =
+        (branch && branch_taken && (branch_jump_target[1:0] != 2'b00)) ||
+        (jump && !jalr       && (branch_jump_target[1:0] != 2'b00)) ||
+        (jump &&  jalr       && (jalr_target[1:0] != 2'b00));
 
     assign trap_taken_o        = trap_taken;
     assign mepc_o              = mepc;
@@ -198,6 +209,7 @@ module cpu_single_cycle
         .misaligned_access  (misaligned_access),
         .is_load            (mem_read),
         .is_store           (mem_write),
+        .instr_addr_misaligned (instr_addr_misaligned),
         .ecall               (ecall),
         .ebreak              (ebreak),
         .trap_taken         (trap_taken),
