@@ -11,19 +11,25 @@ module load_store_unit
     output word_t      load_data,
     output word_t      mem_wdata,
     output logic [3:0] mem_wstrb,
-    output logic       illegal_mem_op
+    output logic       illegal_mem_op,
+    output logic       misaligned_access
 );
 
     logic [7:0]  selected_byte;
     logic [15:0] selected_half;
+    logic        half_access;
+    logic        word_access;
 
     always_comb begin
-        load_data      = '0;
-        mem_wdata      = '0;
-        mem_wstrb      = 4'b0000;
-        selected_byte  = 8'b0;
-        selected_half  = 16'b0;
-        illegal_mem_op = 1'b0;
+        load_data         = '0;
+        mem_wdata         = '0;
+        mem_wstrb         = 4'b0000;
+        selected_byte     = 8'b0;
+        selected_half     = 16'b0;
+        illegal_mem_op    = 1'b0;
+        misaligned_access = 1'b0;
+        half_access       = 1'b0;
+        word_access       = 1'b0;
 
         case (addr_offset)
             2'b00: selected_byte = mem_rdata[7:0];
@@ -39,11 +45,25 @@ module load_store_unit
 
         if (is_load) begin
             case (funct3)
-                3'b000: load_data = {{24{selected_byte[7]}}, selected_byte};
-                3'b001: load_data = {{16{selected_half[15]}}, selected_half};
-                3'b010: load_data = mem_rdata;
-                3'b100: load_data = {24'b0, selected_byte};
-                3'b101: load_data = {16'b0, selected_half};
+                3'b000: load_data = {{24{selected_byte[7]}}, selected_byte}; // LB
+
+                3'b001: begin // LH
+                    half_access = 1'b1;
+                    load_data = {{16{selected_half[15]}}, selected_half};
+                end
+
+                3'b010: begin // LW
+                    word_access = 1'b1;
+                    load_data = mem_rdata;
+                end
+
+                3'b100: load_data = {24'b0, selected_byte}; // LBU
+
+                3'b101: begin // LHU
+                    half_access = 1'b1;
+                    load_data = {16'b0, selected_half};
+                end
+
                 default: begin
                     load_data      = '0;
                     illegal_mem_op = 1'b1;
@@ -53,7 +73,7 @@ module load_store_unit
 
         if (is_store) begin
             case (funct3)
-                3'b000: begin
+                3'b000: begin // SB
                     mem_wdata = {4{rs2_data[7:0]}};
                     case (addr_offset)
                         2'b00: mem_wstrb = 4'b0001;
@@ -62,19 +82,31 @@ module load_store_unit
                         2'b11: mem_wstrb = 4'b1000;
                     endcase
                 end
-                3'b001: begin
+
+                3'b001: begin // SH
+                    half_access = 1'b1;
                     mem_wdata = {2{rs2_data[15:0]}};
                     mem_wstrb = addr_offset[1] ? 4'b1100 : 4'b0011;
                 end
-                3'b010: begin
+
+                3'b010: begin // SW
+                    word_access = 1'b1;
                     mem_wdata = rs2_data;
                     mem_wstrb = 4'b1111;
                 end
+
                 default: begin
                     mem_wstrb      = 4'b0000;
                     illegal_mem_op = 1'b1;
                 end
             endcase
+        end
+
+        if ((half_access && addr_offset[0]) ||
+            (word_access && (addr_offset != 2'b00))) begin
+            misaligned_access = 1'b1;
+            load_data         = '0;
+            mem_wstrb         = 4'b0000;
         end
     end
 
