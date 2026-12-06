@@ -28,8 +28,9 @@ package riscv_pkg;
     } imm_type_t;
 
     typedef enum logic [6:0] {
-        OPCODE_LOAD   = 7'b0000011,
-        OPCODE_OP_IMM = 7'b0010011,
+        OPCODE_LOAD     = 7'b0000011,
+        OPCODE_MISC_MEM = 7'b0001111,
+        OPCODE_OP_IMM   = 7'b0010011,
         OPCODE_AUIPC  = 7'b0010111,
         OPCODE_STORE  = 7'b0100011,
         OPCODE_OP     = 7'b0110011,
@@ -69,8 +70,10 @@ package riscv_pkg;
     typedef enum logic [3:0] {
         EXC_INSTR_ADDR_MISALIGNED = 4'd0,
         EXC_ILLEGAL_INSTR         = 4'd2,
+        EXC_BREAKPOINT            = 4'd3,
         EXC_LOAD_ADDR_MISALIGNED  = 4'd4,
-        EXC_STORE_ADDR_MISALIGNED = 4'd6
+        EXC_STORE_ADDR_MISALIGNED = 4'd6,
+        EXC_ECALL_MMODE           = 4'd11
     } exception_cause_t;
 
 endpackage
