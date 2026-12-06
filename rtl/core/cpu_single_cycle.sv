@@ -58,7 +58,7 @@ module cpu_single_cycle
     assign dmem_addr = alu_result;
     assign dmem_we   = mem_write && !trap_taken;
     assign dmem_re   = mem_read  && !trap_taken;
-    assign illegal_instr_o     = illegal_instr || illegal_mem_op;
+    assign illegal_instr_o     = illegal_instr || illegal_mem_op || unsupported_system;
     assign misaligned_access_o = misaligned_access;
     assign ecall =
         (opcode == OPCODE_SYSTEM) &&
