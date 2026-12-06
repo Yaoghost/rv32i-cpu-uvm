@@ -10,6 +10,9 @@ module next_pc_logic
     input  logic jump,
     input  logic jalr,
 
+    input  logic trap_taken,
+    input  word_t trap_vector,
+
     output word_t pc_plus4,
     output word_t branch_jump_target,
     output word_t next_pc
@@ -28,6 +31,10 @@ module next_pc_logic
 
         if (jump && jalr)
             next_pc = (rs1_data + immediate) & 32'hFFFF_FFFE;
+
+        // Exceptions have highest next-PC priority.
+        if (trap_taken)
+            next_pc = trap_vector;
     end
 
 endmodule
