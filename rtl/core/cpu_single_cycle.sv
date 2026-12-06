@@ -38,6 +38,9 @@ module cpu_single_cycle
     logic illegal_instr;
     logic illegal_mem_op;
     logic misaligned_access;
+    logic ecall;
+    logic ebreak;
+    logic unsupported_system;
     logic trap_taken;
     exception_cause_t trap_cause;
     word_t mepc;
@@ -57,6 +60,23 @@ module cpu_single_cycle
     assign dmem_re   = mem_read  && !trap_taken;
     assign illegal_instr_o     = illegal_instr || illegal_mem_op;
     assign misaligned_access_o = misaligned_access;
+    assign ecall =
+        (opcode == OPCODE_SYSTEM) &&
+        (funct3 == 3'b000) &&
+        (rs1 == 5'd0) &&
+        (rd == 5'd0) &&
+        (instruction[31:20] == 12'h000);
+
+    assign ebreak =
+        (opcode == OPCODE_SYSTEM) &&
+        (funct3 == 3'b000) &&
+        (rs1 == 5'd0) &&
+        (rd == 5'd0) &&
+        (instruction[31:20] == 12'h001);
+
+    assign unsupported_system =
+        (opcode == OPCODE_SYSTEM) && !(ecall || ebreak);
+
     assign trap_taken_o        = trap_taken;
     assign mepc_o              = mepc;
     assign mcause_o            = mcause;
@@ -174,10 +194,12 @@ module cpu_single_cycle
     );
 
     exception_unit u_exception (
-        .illegal_instr      (illegal_instr || illegal_mem_op),
+        .illegal_instr      (illegal_instr || illegal_mem_op || unsupported_system),
         .misaligned_access  (misaligned_access),
         .is_load            (mem_read),
         .is_store           (mem_write),
+        .ecall               (ecall),
+        .ebreak              (ebreak),
         .trap_taken         (trap_taken),
         .trap_cause         (trap_cause)
     );
