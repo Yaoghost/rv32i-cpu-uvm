@@ -87,3 +87,9 @@ Still planned before claiming strict RV32I completeness:
 - Architectural trap redirection/cause capture verified in Xcelium (`mepc`, `mcause`, side-effect suppression, redirect to `0x100`)
 - FENCE handling implemented as an in-order no-op; Xcelium test pending
 - ECALL / EBREAK trap behavior implemented; Xcelium test pending
+
+
+Final single-cycle audit additions:
+- JALR requires funct3 = 000
+- Taken branch/JAL/JALR targets are checked for 4-byte instruction alignment in RV32I
+- Misaligned control-flow targets raise instruction-address-misaligned exception cause 0
