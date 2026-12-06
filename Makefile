@@ -1,4 +1,4 @@
-.PHONY: alu regfile imm decoder control cpu rv32i-regression misaligned trap system control-flow clean
+.PHONY: alu regfile imm decoder control cpu rv32i-regression misaligned trap system control-flow pipeline-regs clean
 
 alu:
 	xrun -sv rtl/riscv_pkg.sv rtl/core/alu.sv tb/unit/alu_tb.sv
@@ -113,3 +113,13 @@ control-flow:
 		rtl/core/cpu_single_cycle.sv \
 		tb/unit/control_flow_alignment_tb.sv \
 		-top control_flow_alignment_tb
+
+pipeline-regs:
+	xrun -sv \
+		rtl/riscv_pkg.sv \
+		rtl/core/if_id_reg.sv \
+		rtl/core/id_ex_reg.sv \
+		rtl/core/ex_mem_reg.sv \
+		rtl/core/mem_wb_reg.sv \
+		tb/unit/pipeline_regs_tb.sv \
+		-top pipeline_regs_tb
