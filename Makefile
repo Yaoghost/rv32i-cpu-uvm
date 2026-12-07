@@ -139,6 +139,7 @@ pipeline:
 		rtl/core/id_ex_reg.sv \
 		rtl/core/ex_mem_reg.sv \
 		rtl/core/mem_wb_reg.sv \
+		rtl/core/forwarding_unit.sv \
 		rtl/core/cpu_pipeline.sv \
 		tb/unit/cpu_pipeline_tb.sv \
 		-top cpu_pipeline_tb
