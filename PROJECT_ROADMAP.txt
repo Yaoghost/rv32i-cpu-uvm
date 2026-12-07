@@ -1,36 +1,36 @@
-[1] ALU                       DONE
-[2] Register File             DONE
-[3] Immediate Generator       DONE (not yet simulated)
-[4] Decoder                   DONE (not yet simulated)
-[5] Control Unit              DONE (not yet simulated)
-[6] Branch Unit               DONE (not yet simulated)
-[7] PC / Next-PC Logic        DONE (not yet simulated)
-[8] Load / Store Unit         DONE (not yet simulated)
-[9] Single-Cycle CPU          DONE (Xcelium smoke test PASS)
-[10] RV32I Integer Datapath   DONE (Xcelium regression PASS)
-[10a] Misalignment Detection   DONE (awaiting Xcelium test)
-[10b] Trap / Exception Control   DONE (Xcelium test PASS)
-[10c] FENCE / ECALL / EBREAK    DONE (proceeding on assumed PASS)
-[10d] Control-Flow Alignment     DONE (awaiting Xcelium test)
-[11] Pipeline Registers       DONE (awaiting Xcelium test)
-[12] 5-Stage In-Order CPU     BASIC DATAPATH DONE (awaiting Xcelium test)
-[13] Forwarding               DONE (awaiting Xcelium test)
-[14] Hazard Detection         DONE (awaiting Xcelium test)
-[15] Flush Logic              TODO
-[16] Assertions               TODO
-[17] UVM Agents               TODO
-[18] Reference Model          TODO
-[19] Scoreboard               TODO
-[20] Coverage / Regression    TODO
-[21] Branch Prediction        TODO
-[22] Superscalar Frontend     TODO
-[23] Register Renaming        TODO
-[24] Physical Register File   TODO
-[25] Free List                TODO
-[26] Dispatch                 TODO
-[27] Issue Queue              TODO
-[28] Reorder Buffer           TODO
-[29] Load / Store Queue       TODO
-[30] OoO Execution            TODO
-[31] In-Order Commit          TODO
-[32] Speculation Recovery     TODO
+[1] ALU                         DONE (Xcelium PASS)
+[2] Register File               DONE (Xcelium PASS)
+[3] Immediate Generator         DONE (Xcelium PASS)
+[4] Decoder                     DONE (Xcelium PASS)
+[5] Control Unit                DONE (Xcelium PASS; TB has unconnected-output warnings to clean up)
+[6] Branch Unit                 DONE (Xcelium PASS)
+[7] PC / Next-PC Logic          DONE (Xcelium PASS)
+[8] Load / Store Unit           DONE (Xcelium PASS)
+[9] Single-Cycle CPU            DONE (Xcelium smoke test PASS)
+[10] RV32I Integer Datapath     DONE (Xcelium regression PASS)
+[10a] Misalignment Detection    DONE (Xcelium PASS)
+[10b] Trap / Exception Control  DONE (Xcelium PASS)
+[10c] FENCE / ECALL / EBREAK    DONE (Xcelium PASS)
+[10d] Control-Flow Alignment    DONE (Xcelium PASS)
+[11] Pipeline Registers         DONE (Xcelium PASS)
+[12] 5-Stage In-Order CPU       BASIC DATAPATH DONE (Xcelium PASS)
+[13] Forwarding                 DONE (Xcelium PASS)
+[14] Hazard Detection           DONE (Xcelium PASS)
+[15] Flush Logic                TODO
+[16] Assertions                 TODO
+[17] UVM Agents                 TODO
+[18] Reference Model            TODO
+[19] Scoreboard                 TODO
+[20] Coverage / Regression      TODO
+[21] Branch Prediction          TODO
+[22] Superscalar Frontend       TODO
+[23] Register Renaming          TODO
+[24] Physical Register File     TODO
+[25] Free List                  TODO
+[26] Dispatch                   TODO
+[27] Issue Queue                TODO
+[28] Reorder Buffer             TODO
+[29] Load / Store Queue         TODO
+[30] OoO Execution              TODO
+[31] In-Order Commit            TODO
+[32] Speculation Recovery       TODO
