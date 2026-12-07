@@ -16,8 +16,8 @@
 [12] 5-Stage In-Order CPU       BASIC DATAPATH DONE (Xcelium PASS)
 [13] Forwarding                 DONE (Xcelium PASS)
 [14] Hazard Detection           DONE (Xcelium PASS)
-[15] Flush Logic                DONE (awaiting Xcelium test)
-[16] Assertions                 TODO
+[15] Flush Logic                DONE (Xcelium PASS)
+[16] Assertions                 IMPLEMENTED (awaiting Xcelium test)
 [17] UVM Agents                 TODO
 [18] Reference Model            TODO
 [19] Scoreboard                 TODO
