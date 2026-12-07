@@ -52,9 +52,13 @@ Implemented unit-level testbenches:
 - Control unit
 
 Current milestone:
-- Single-cycle CPU integration complete
-- End-to-end Xcelium smoke test PASS (`ADDI`, `ADD`, `SW`, `LW`, taken `BEQ`)
+- Single-cycle CPU integration complete and verified in Xcelium
+- End-to-end single-cycle smoke test PASS (`ADDI`, `ADD`, `SW`, `LW`, taken `BEQ`)
 - RV32I integer execution regression PASS across register-register ALU, immediate ALU, loads, stores, all six conditional branches, `LUI`, `AUIPC`, `JAL`, and `JALR`
+- Immediate generator, decoder, control unit, branch unit, PC/next-PC logic, LSU, misalignment handling, traps, FENCE/ECALL/EBREAK, and control-flow alignment verified in Xcelium
+- Pipeline registers and the basic five-stage in-order datapath verified in Xcelium
+- EX/MEM + MEM/WB forwarding, store-data forwarding, and one-cycle load-use hazard handling verified in Xcelium
+- Next pipeline milestone: branch/jump control-hazard flush logic
 
 ## Architecture progression
 
@@ -86,14 +90,20 @@ Verified instruction groups:
 - LUI and AUIPC
 - JAL and JALR
 
-Still planned before claiming strict RV32I completeness:
-- Misaligned load/store detection and side-effect suppression implemented; isolated LSU regression pending rerun
+Verified single-cycle completeness work:
+- Misaligned load/store detection and side-effect suppression verified in Xcelium
 - Architectural trap redirection/cause capture verified in Xcelium (`mepc`, `mcause`, side-effect suppression, redirect to `0x100`)
-- FENCE handling implemented as an in-order no-op; Xcelium test pending
-- ECALL / EBREAK trap behavior implemented; Xcelium test pending
+- FENCE handling verified as an in-order no-op in the current core
+- ECALL / EBREAK trap behavior verified in Xcelium
+- Control-flow target alignment and JALR legality verified in Xcelium
 
 
 Final single-cycle audit additions:
 - JALR requires funct3 = 000
 - Taken branch/JAL/JALR targets are checked for 4-byte instruction alignment in RV32I
 - Misaligned control-flow targets raise instruction-address-misaligned exception cause 0
+
+
+## Verification notes
+
+- The control-unit test passes, but Xcelium currently reports two unconnected output-port warnings for `mem_read` and `branch_op` in `control_unit_tb.sv`. This is a testbench cleanup item, not an RTL failure.
