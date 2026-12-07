@@ -160,21 +160,48 @@ module cpu_pipeline
     // ------------------------------------------------------------
     // EX stage
     // ------------------------------------------------------------
+    word_t forwarded_rs1_ex;
+    word_t forwarded_rs2_ex;
     word_t alu_operand_a_ex;
     word_t alu_operand_b_ex;
     word_t alu_result_ex;
+    logic [1:0] forward_a_ex;
+    logic [1:0] forward_b_ex;
     ex_mem_t ex_mem_d, ex_mem_q;
 
+    forwarding_unit u_forward (
+        .id_ex_rs1        (id_ex_q.rs1),
+        .id_ex_rs2        (id_ex_q.rs2),
+        .ex_mem_reg_write (ex_mem_q.valid && ex_mem_q.reg_write),
+        .ex_mem_rd        (ex_mem_q.rd),
+        .mem_wb_reg_write (mem_wb_q.valid && mem_wb_q.reg_write),
+        .mem_wb_rd        (mem_wb_q.rd),
+        .forward_a        (forward_a_ex),
+        .forward_b        (forward_b_ex)
+    );
+
     always_comb begin
+        case (forward_a_ex)
+            2'b10: forwarded_rs1_ex = ex_mem_q.alu_result;
+            2'b01: forwarded_rs1_ex = wb_data;
+            default: forwarded_rs1_ex = id_ex_q.rs1_data;
+        endcase
+
+        case (forward_b_ex)
+            2'b10: forwarded_rs2_ex = ex_mem_q.alu_result;
+            2'b01: forwarded_rs2_ex = wb_data;
+            default: forwarded_rs2_ex = id_ex_q.rs2_data;
+        endcase
+
         case (id_ex_q.op_a_sel)
-            OP_A_RS1:  alu_operand_a_ex = id_ex_q.rs1_data;
+            OP_A_RS1:  alu_operand_a_ex = forwarded_rs1_ex;
             OP_A_PC:   alu_operand_a_ex = id_ex_q.pc;
             OP_A_ZERO: alu_operand_a_ex = '0;
             default:   alu_operand_a_ex = '0;
         endcase
 
         case (id_ex_q.op_b_sel)
-            OP_B_RS2: alu_operand_b_ex = id_ex_q.rs2_data;
+            OP_B_RS2: alu_operand_b_ex = forwarded_rs2_ex;
             OP_B_IMM: alu_operand_b_ex = id_ex_q.immediate;
             default:  alu_operand_b_ex = '0;
         endcase
@@ -192,7 +219,7 @@ module cpu_pipeline
         ex_mem_d.valid      = id_ex_q.valid;
         ex_mem_d.pc         = id_ex_q.pc;
         ex_mem_d.alu_result = alu_result_ex;
-        ex_mem_d.rs2_data   = id_ex_q.rs2_data;
+        ex_mem_d.rs2_data   = forwarded_rs2_ex;
         ex_mem_d.pc_plus4   = id_ex_q.pc + 32'd4;
         ex_mem_d.rd         = id_ex_q.rd;
         ex_mem_d.funct3     = id_ex_q.funct3;
