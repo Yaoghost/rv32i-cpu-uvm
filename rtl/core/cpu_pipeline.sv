@@ -20,10 +20,11 @@ module cpu_pipeline
     // ------------------------------------------------------------
     word_t pc_if;
     word_t pc_next_if;
+    logic  load_use_stall;
     if_id_t if_id_d, if_id_q;
 
     assign imem_addr = pc_if;
-    assign pc_next_if = pc_if + 32'd4;
+    assign pc_next_if = load_use_stall ? pc_if : (pc_if + 32'd4);
 
     pc_unit u_pc (
         .clk     (clk),
@@ -42,7 +43,7 @@ module cpu_pipeline
     if_id_reg u_if_id (
         .clk   (clk),
         .rst_n (rst_n),
-        .stall (1'b0),
+        .stall (load_use_stall),
         .flush (1'b0),
         .d     (if_id_d),
         .q     (if_id_q)
@@ -62,6 +63,7 @@ module cpu_pipeline
     logic reg_write_id, mem_read_id, mem_write_id;
     logic branch_id, jump_id, jalr_id;
     logic illegal_instr_id;
+    logic uses_rs1_id, uses_rs2_id;
 
     alu_op_t    alu_op_id;
     imm_type_t  imm_type_id;
@@ -71,6 +73,32 @@ module cpu_pipeline
     branch_op_t branch_op_id;
 
     id_ex_t id_ex_d, id_ex_q;
+
+    always_comb begin
+        uses_rs1_id = 1'b0;
+        uses_rs2_id = 1'b0;
+
+        case (opcode_id)
+            OPCODE_OP: begin
+                uses_rs1_id = 1'b1;
+                uses_rs2_id = 1'b1;
+            end
+            OPCODE_OP_IMM,
+            OPCODE_LOAD,
+            OPCODE_JALR: begin
+                uses_rs1_id = 1'b1;
+            end
+            OPCODE_STORE,
+            OPCODE_BRANCH: begin
+                uses_rs1_id = 1'b1;
+                uses_rs2_id = 1'b1;
+            end
+            default: begin
+                uses_rs1_id = 1'b0;
+                uses_rs2_id = 1'b0;
+            end
+        endcase
+    end
 
     decoder u_decoder (
         .instruction (if_id_q.instruction),
@@ -99,6 +127,18 @@ module cpu_pipeline
         .wb_sel        (wb_sel_id),
         .branch_op     (branch_op_id),
         .illegal_instr (illegal_instr_id)
+    );
+
+    hazard_detection_unit u_hazard (
+        .id_ex_valid     (id_ex_q.valid),
+        .id_ex_mem_read  (id_ex_q.mem_read),
+        .id_ex_rd        (id_ex_q.rd),
+        .if_id_valid     (if_id_q.valid),
+        .if_id_rs1       (rs1_id),
+        .if_id_rs2       (rs2_id),
+        .if_id_uses_rs1  (uses_rs1_id),
+        .if_id_uses_rs2  (uses_rs2_id),
+        .load_use_stall  (load_use_stall)
     );
 
     immediate_gen u_imm (
@@ -152,7 +192,7 @@ module cpu_pipeline
         .clk   (clk),
         .rst_n (rst_n),
         .stall (1'b0),
-        .flush (1'b0),
+        .flush (load_use_stall),
         .d     (id_ex_d),
         .q     (id_ex_q)
     );
@@ -233,7 +273,7 @@ module cpu_pipeline
         .clk   (clk),
         .rst_n (rst_n),
         .stall (1'b0),
-        .flush (1'b0),
+        .flush (load_use_stall),
         .d     (ex_mem_d),
         .q     (ex_mem_q)
     );
