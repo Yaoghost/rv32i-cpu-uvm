@@ -115,3 +115,8 @@ Final single-cycle audit additions:
 ## Assertions
 
 Pipeline SVA checks are kept in `tb/assertions/pipeline_assertions.sv` and bound onto `cpu_pipeline`. The current checks verify frontend hold + ID/EX bubble insertion on load-use stalls, wrong-path clearing after taken control transfers, and that the simple data-memory interface never asserts read and write together.
+
+
+## UVM environment
+
+The first UVM agent targets instruction memory. It includes an IMEM sequence item, sequencer, active driver, monitor, and agent. Sequences program an address-indexed instruction-memory image; the driver responds to the DUT fetch address and the monitor publishes observed address/instruction transactions through an analysis port. This establishes the transaction-level structure that will later feed coverage and the architectural scoreboard.
