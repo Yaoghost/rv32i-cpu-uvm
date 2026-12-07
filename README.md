@@ -40,6 +40,7 @@ Implemented RTL:
 - Load/store unit
 - Trap / exception control with `mepc`, `mcause`, and fixed trap vector
 - Pipeline stage payload types and IF/ID, ID/EX, EX/MEM, MEM/WB registers
+- Basic five-stage in-order straight-line datapath (hazard handling not yet added)
 
 Implemented unit-level testbenches:
 - ALU
