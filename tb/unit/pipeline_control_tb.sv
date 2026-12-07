@@ -115,14 +115,18 @@ module pipeline_control_tb;
         imem[6] = enc_i(77, 5'd0, 3'b000, 5'd6, OPCODE_OP_IMM);
         imem[7] = enc_i(66, 5'd0, 3'b000, 5'd7, OPCODE_OP_IMM);
 
-        // JAL target at PC 0x20.
-        imem[8] = enc_i(40, 5'd0, 3'b000, 5'd8, OPCODE_OP_IMM);
+        // JAL target at PC 0x20. x8 holds the later JALR target 0x30.
+        imem[8] = enc_i(48, 5'd0, 3'b000, 5'd8, OPCODE_OP_IMM);
 
-        // JALR x9, 0(x8): target PC 0x28, x9 gets return address 0x28.
+        // JALR at PC 0x24 -> PC 0x30, x9 gets return address 0x28.
         imem[9] = enc_i(0, 5'd8, 3'b000, 5'd9, OPCODE_JALR);
 
-        // Target PC 0x28. If JALR redirects correctly, x10 becomes 55.
-        imem[10] = enc_i(55, 5'd0, 3'b000, 5'd10, OPCODE_OP_IMM);
+        // Wrong path behind JALR.
+        imem[10] = enc_i(33, 5'd0, 3'b000, 5'd11, OPCODE_OP_IMM);
+        imem[11] = enc_i(44, 5'd0, 3'b000, 5'd12, OPCODE_OP_IMM);
+
+        // JALR target at PC 0x30.
+        imem[12] = enc_i(55, 5'd0, 3'b000, 5'd10, OPCODE_OP_IMM);
 
         repeat (2) @(posedge clk);
         @(negedge clk);
@@ -159,8 +163,8 @@ module pipeline_control_tb;
         else
             $display("PASS JAL flushed younger instructions");
 
-        if (dut.u_regfile.registers[8] !== 32'd40)
-            $error("FAIL JAL target x8 expected 40");
+        if (dut.u_regfile.registers[8] !== 32'd48)
+            $error("FAIL JAL target x8 expected 48");
         else
             $display("PASS JAL redirected to target");
 
@@ -170,10 +174,16 @@ module pipeline_control_tb;
         else
             $display("PASS JALR link register = 0x28");
 
+        if (dut.u_regfile.registers[11] !== 32'd0 ||
+            dut.u_regfile.registers[12] !== 32'd0)
+            $error("FAIL JALR wrong-path instructions committed");
+        else
+            $display("PASS JALR flushed younger instructions");
+
         if (dut.u_regfile.registers[10] !== 32'd55)
             $error("FAIL JALR target x10 expected 55");
         else
-            $display("PASS JALR redirected to register-computed target");
+            $display("PASS JALR redirected to non-sequential register-computed target");
 
         $display("");
         $display("==============================================");
