@@ -43,6 +43,7 @@ Implemented RTL:
 - Basic five-stage in-order datapath
 - EX-stage forwarding from EX/MEM and MEM/WB
 - One-cycle load-use hazard detection using PC/IF-ID hold plus ID/EX bubble insertion
+- EX-stage branch/jump resolution with PC redirect and IF/ID + ID/EX wrong-path flushing
 
 Implemented unit-level testbenches:
 - ALU
