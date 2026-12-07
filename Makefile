@@ -1,4 +1,4 @@
-.PHONY: alu regfile imm decoder control cpu rv32i-regression misaligned trap system control-flow pipeline-regs pipeline clean
+.PHONY: alu regfile imm decoder control cpu rv32i-regression misaligned trap system control-flow pipeline-regs pipeline pipeline-hazards clean
 
 alu:
 	xrun -sv rtl/riscv_pkg.sv rtl/core/alu.sv tb/unit/alu_tb.sv
@@ -140,6 +140,28 @@ pipeline:
 		rtl/core/ex_mem_reg.sv \
 		rtl/core/mem_wb_reg.sv \
 		rtl/core/forwarding_unit.sv \
+		rtl/core/hazard_detection_unit.sv \
 		rtl/core/cpu_pipeline.sv \
 		tb/unit/cpu_pipeline_tb.sv \
 		-top cpu_pipeline_tb
+
+pipeline-hazards:
+	xrun -sv \
+		rtl/riscv_pkg.sv \
+		rtl/core/alu.sv \
+		rtl/core/register_file.sv \
+		rtl/core/immediate_gen.sv \
+		rtl/core/decoder.sv \
+		rtl/core/control_unit.sv \
+		rtl/core/pc_unit.sv \
+		rtl/core/load_store_unit.sv \
+		rtl/core/writeback_mux.sv \
+		rtl/core/if_id_reg.sv \
+		rtl/core/id_ex_reg.sv \
+		rtl/core/ex_mem_reg.sv \
+		rtl/core/mem_wb_reg.sv \
+		rtl/core/forwarding_unit.sv \
+		rtl/core/hazard_detection_unit.sv \
+		rtl/core/cpu_pipeline.sv \
+		tb/unit/pipeline_hazards_tb.sv \
+		-top pipeline_hazards_tb
