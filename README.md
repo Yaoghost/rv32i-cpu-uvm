@@ -59,7 +59,9 @@ Current milestone:
 - Immediate generator, decoder, control unit, branch unit, PC/next-PC logic, LSU, misalignment handling, traps, FENCE/ECALL/EBREAK, and control-flow alignment verified in Xcelium
 - Pipeline registers and the basic five-stage in-order datapath verified in Xcelium
 - EX/MEM + MEM/WB forwarding, store-data forwarding, and one-cycle load-use hazard handling verified in Xcelium
-- Next pipeline milestone: branch/jump control-hazard flush logic
+- Branch/jump control-hazard flush logic verified in Xcelium
+- Pipeline assertions implemented for load-use stall behavior, control flushing, and memory-interface mutual exclusion
+- Next milestone: run assertion regression, then begin UVM agents
 
 ## Architecture progression
 
@@ -108,3 +110,8 @@ Final single-cycle audit additions:
 ## Verification notes
 
 - The control-unit test passes, but Xcelium currently reports two unconnected output-port warnings for `mem_read` and `branch_op` in `control_unit_tb.sv`. This is a testbench cleanup item, not an RTL failure.
+
+
+## Assertions
+
+Pipeline SVA checks are kept in `tb/assertions/pipeline_assertions.sv` and bound onto `cpu_pipeline`. The current checks verify frontend hold + ID/EX bubble insertion on load-use stalls, wrong-path clearing after taken control transfers, and that the simple data-memory interface never asserts read and write together.
