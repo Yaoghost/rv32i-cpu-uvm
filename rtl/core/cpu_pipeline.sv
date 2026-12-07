@@ -21,10 +21,20 @@ module cpu_pipeline
     word_t pc_if;
     word_t pc_next_if;
     logic  load_use_stall;
+    logic  control_flush;
+    word_t control_target_ex;
     if_id_t if_id_d, if_id_q;
 
     assign imem_addr = pc_if;
-    assign pc_next_if = load_use_stall ? pc_if : (pc_if + 32'd4);
+
+    always_comb begin
+        if (control_flush)
+            pc_next_if = control_target_ex;
+        else if (load_use_stall)
+            pc_next_if = pc_if;
+        else
+            pc_next_if = pc_if + 32'd4;
+    end
 
     pc_unit u_pc (
         .clk     (clk),
@@ -44,7 +54,7 @@ module cpu_pipeline
         .clk   (clk),
         .rst_n (rst_n),
         .stall (load_use_stall),
-        .flush (1'b0),
+        .flush (control_flush),
         .d     (if_id_d),
         .q     (if_id_q)
     );
@@ -192,7 +202,7 @@ module cpu_pipeline
         .clk   (clk),
         .rst_n (rst_n),
         .stall (1'b0),
-        .flush (load_use_stall),
+        .flush (load_use_stall || control_flush),
         .d     (id_ex_d),
         .q     (id_ex_q)
     );
@@ -205,6 +215,11 @@ module cpu_pipeline
     word_t alu_operand_a_ex;
     word_t alu_operand_b_ex;
     word_t alu_result_ex;
+    word_t branch_target_ex;
+    word_t jalr_target_ex;
+    logic  branch_taken_ex;
+    logic  take_branch_ex;
+    logic  take_jump_ex;
     logic [1:0] forward_a_ex;
     logic [1:0] forward_b_ex;
     ex_mem_t ex_mem_d, ex_mem_q;
@@ -247,6 +262,34 @@ module cpu_pipeline
         endcase
     end
 
+    branch_unit u_branch_ex (
+        .rs1_data     (forwarded_rs1_ex),
+        .rs2_data     (forwarded_rs2_ex),
+        .branch_op    (id_ex_q.branch_op),
+        .branch_taken (branch_taken_ex)
+    );
+
+    assign branch_target_ex = id_ex_q.pc + id_ex_q.immediate;
+    assign jalr_target_ex   = (forwarded_rs1_ex + id_ex_q.immediate) & 32'hFFFF_FFFE;
+
+    assign take_branch_ex = id_ex_q.valid &&
+                            id_ex_q.branch &&
+                            branch_taken_ex &&
+                            !id_ex_q.illegal_instr;
+
+    assign take_jump_ex = id_ex_q.valid &&
+                          id_ex_q.jump &&
+                          !id_ex_q.illegal_instr;
+
+    assign control_flush = take_branch_ex || take_jump_ex;
+
+    always_comb begin
+        if (id_ex_q.jalr)
+            control_target_ex = jalr_target_ex;
+        else
+            control_target_ex = branch_target_ex;
+    end
+
     alu u_alu (
         .operand_a (alu_operand_a_ex),
         .operand_b (alu_operand_b_ex),
@@ -273,7 +316,7 @@ module cpu_pipeline
         .clk   (clk),
         .rst_n (rst_n),
         .stall (1'b0),
-        .flush (load_use_stall),
+        .flush (1'b0),
         .d     (ex_mem_d),
         .q     (ex_mem_q)
     );
