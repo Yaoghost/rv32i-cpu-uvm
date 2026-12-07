@@ -154,6 +154,7 @@ pipeline-hazards:
 		rtl/core/immediate_gen.sv \
 		rtl/core/decoder.sv \
 		rtl/core/control_unit.sv \
+		rtl/core/branch_unit.sv \
 		rtl/core/pc_unit.sv \
 		rtl/core/load_store_unit.sv \
 		rtl/core/writeback_mux.sv \
