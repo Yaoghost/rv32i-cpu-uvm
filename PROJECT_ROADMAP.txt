@@ -15,7 +15,7 @@
 [11] Pipeline Registers       DONE (awaiting Xcelium test)
 [12] 5-Stage In-Order CPU     BASIC DATAPATH DONE (awaiting Xcelium test)
 [13] Forwarding               DONE (awaiting Xcelium test)
-[14] Hazard Detection         TODO
+[14] Hazard Detection         DONE (awaiting Xcelium test)
 [15] Flush Logic              TODO
 [16] Assertions               TODO
 [17] UVM Agents               TODO
