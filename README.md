@@ -120,3 +120,8 @@ Pipeline SVA checks are kept in `tb/assertions/pipeline_assertions.sv` and bound
 ## UVM environment
 
 The first UVM agent targets instruction memory. It includes an IMEM sequence item, sequencer, active driver, monitor, and agent. Sequences program an address-indexed instruction-memory image; the driver responds to the DUT fetch address and the monitor publishes observed address/instruction transactions through an analysis port. This establishes the transaction-level structure that will later feed coverage and the architectural scoreboard.
+
+
+### UVM design rationale
+
+The CPU-level UVM environment is organized around external transaction boundaries rather than internal RTL blocks. IMEM and DMEM are modeled as agents because they are independently driven/monitored interfaces. Internal blocks such as the ALU, decoder, forwarding logic, and pipeline registers remain implementation details at this verification level. Detailed design reasoning is captured in `docs/UVM_DESIGN_NOTES.md`.
