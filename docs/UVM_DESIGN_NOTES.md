@@ -1,0 +1,76 @@
+# UVM Environment Design Notes
+
+## Why agents are organized around interfaces
+
+The UVM environment is organized around externally visible DUT interfaces rather than around internal RTL modules.
+
+For this CPU, the major external transaction boundaries are:
+
+1. Instruction memory (IMEM)
+   - DUT outputs a fetch address.
+   - Environment returns an instruction.
+   - This is naturally modeled as an active memory agent.
+
+2. Data memory (DMEM)
+   - DUT outputs address, write data, strobes, and read/write controls.
+   - Environment returns read data.
+   - This is naturally modeled as another active memory agent.
+
+Internal units such as the ALU, decoder, forwarding unit, hazard detector, and pipeline registers are not separate UVM agents in the CPU-level environment because they are implementation details rather than independent external protocols.
+
+## Why IMEM is the first agent
+
+IMEM is the simplest complete CPU-facing protocol in the current design. It lets the environment control the program being executed while also observing the instruction fetch stream.
+
+Starting with IMEM establishes the fundamental UVM flow:
+
+sequence -> sequencer -> driver -> interface -> DUT
+                                      |
+DUT -> interface -> monitor -> analysis port
+
+The same structural ideas will be reused for DMEM and later verification components.
+
+## IMEM agent responsibilities
+
+### Sequence item
+
+Represents an instruction-memory entry:
+- address
+- instruction
+
+The sequence describes the program image at transaction level rather than driving pins directly.
+
+### Sequencer
+
+Coordinates sequence items and provides them to the driver. It separates stimulus generation policy from signal-level driving.
+
+### Driver
+
+Owns active control of the environment side of the IMEM interface. Sequence items populate an address-indexed memory image. The driver responds to the address requested by the CPU and returns the instruction stored at that address.
+
+This address-indexed behavior is required because the CPU, not the sequence, determines fetch order. Branches, jumps, stalls, and flushes can cause non-sequential or repeated fetch addresses.
+
+### Monitor
+
+Passively samples the fetch address and returned instruction and publishes observed transactions through an analysis port. It never drives the DUT.
+
+The monitor output will later feed:
+- functional coverage
+- debug/logging
+- reference-model or scoreboard infrastructure
+
+### Agent
+
+Packages the IMEM sequencer, driver, and monitor. In active mode it contains all three. In passive mode only the monitor is needed.
+
+## UVM design rule for this project
+
+Before adding a UVM component, answer:
+
+1. What verification problem does this component solve?
+2. What DUT interface or transaction does it represent?
+3. Is it active stimulus, passive observation, prediction, checking, or coverage?
+4. What information should enter and leave the component?
+5. Could the same responsibility be handled more cleanly by an existing component?
+
+The goal is to build a reusable verification architecture rather than mechanically creating UVM classes.
