@@ -74,3 +74,14 @@ Before adding a UVM component, answer:
 5. Could the same responsibility be handled more cleanly by an existing component?
 
 The goal is to build a reusable verification architecture rather than mechanically creating UVM classes.
+
+
+## DMEM modeling decisions
+
+The DMEM agent is active because the environment must drive the DUT's read-data input. It is reactive: the CPU initiates memory requests, while the driver responds.
+
+The internal memory model is byte-addressed. This matches the DUT's four write strobes and naturally supports byte, halfword, and word stores. A store updates only the selected byte lanes. A load returns the aligned 32-bit word; the DUT load/store unit is responsible for lane selection and sign/zero extension.
+
+The DMEM monitor samples address, write data, read data, strobes, and read/write controls. It publishes a complete memory transaction but does not determine whether the transaction is architecturally correct. Checking belongs in the scoreboard/reference-model layer.
+
+The initial memory smoke program performs a store followed by a load and then immediately consumes the load result. This exercises the DMEM responder together with the existing pipeline load-use hazard handling.
