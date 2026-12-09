@@ -11,8 +11,16 @@ package rv32i_uvm_pkg;
     `include "imem_monitor.sv"
     `include "imem_agent.sv"
 
+    `include "dmem_item.sv"
+    `include "dmem_sequencer.sv"
+    `include "dmem_driver.sv"
+    `include "dmem_monitor.sv"
+    `include "dmem_agent.sv"
+
     `include "rv32i_env.sv"
     `include "imem_smoke_sequence.sv"
+    `include "memory_smoke_sequence.sv"
     `include "rv32i_imem_smoke_test.sv"
+    `include "rv32i_memory_smoke_test.sv"
 
 endpackage
