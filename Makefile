@@ -245,6 +245,7 @@ uvm-memory:
 	xrun -uvm -sv \
 		+incdir+tb/uvm/imem \
 		+incdir+tb/uvm/dmem \
+		+incdir+tb/uvm/retire \
 		+incdir+tb/uvm/env \
 		+incdir+tb/uvm/sequences \
 		+incdir+tb/uvm/tests \
@@ -267,6 +268,7 @@ uvm-memory:
 		rtl/core/cpu_pipeline.sv \
 		tb/uvm/interfaces/imem_if.sv \
 		tb/uvm/interfaces/dmem_if.sv \
+		tb/uvm/interfaces/retire_if.sv \
 		tb/uvm/rv32i_uvm_pkg.sv \
 		tb/uvm/top/uvm_memory_tb.sv \
 		-top uvm_memory_tb
