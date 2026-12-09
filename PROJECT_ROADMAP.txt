@@ -18,7 +18,7 @@
 [14] Hazard Detection           DONE (Xcelium PASS)
 [15] Flush Logic                DONE (Xcelium PASS)
 [16] Assertions                 IMPLEMENTED (awaiting Xcelium test)
-[17] UVM Agents                 IN PROGRESS (IMEM + DMEM agents implemented; awaiting Xcelium test)
+[17] UVM Agents                 IN PROGRESS (IMEM + DMEM agents + retire monitor implemented; awaiting Xcelium test)
 [18] Reference Model            TODO
 [19] Scoreboard                 TODO
 [20] Coverage / Regression      TODO
