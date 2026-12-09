@@ -177,6 +177,7 @@ module cpu_pipeline
         id_ex_d               = '0;
         id_ex_d.valid         = if_id_q.valid;
         id_ex_d.pc            = if_id_q.pc;
+        id_ex_d.instruction   = if_id_q.instruction;
         id_ex_d.rs1_data      = rs1_data_id;
         id_ex_d.rs2_data      = rs2_data_id;
         id_ex_d.immediate     = immediate_id;
@@ -299,8 +300,9 @@ module cpu_pipeline
 
     always_comb begin
         ex_mem_d            = '0;
-        ex_mem_d.valid      = id_ex_q.valid;
-        ex_mem_d.pc         = id_ex_q.pc;
+        ex_mem_d.valid       = id_ex_q.valid;
+        ex_mem_d.pc          = id_ex_q.pc;
+        ex_mem_d.instruction = id_ex_q.instruction;
         ex_mem_d.alu_result = alu_result_ex;
         ex_mem_d.rs2_data   = forwarded_rs2_ex;
         ex_mem_d.pc_plus4   = id_ex_q.pc + 32'd4;
@@ -355,9 +357,11 @@ module cpu_pipeline
                      !misaligned_access_mem;
 
     always_comb begin
-        mem_wb_d            = '0;
-        mem_wb_d.valid      = ex_mem_q.valid;
-        mem_wb_d.alu_result = ex_mem_q.alu_result;
+        mem_wb_d             = '0;
+        mem_wb_d.valid       = ex_mem_q.valid;
+        mem_wb_d.pc          = ex_mem_q.pc;
+        mem_wb_d.instruction = ex_mem_q.instruction;
+        mem_wb_d.alu_result  = ex_mem_q.alu_result;
         mem_wb_d.load_data  = load_data_mem;
         mem_wb_d.pc_plus4   = ex_mem_q.pc_plus4;
         mem_wb_d.rd         = ex_mem_q.rd;
@@ -365,6 +369,11 @@ module cpu_pipeline
         mem_wb_d.reg_write  = ex_mem_q.reg_write &&
                               !illegal_mem_op_mem &&
                               !misaligned_access_mem;
+
+        mem_wb_d.mem_write = dmem_we;
+        mem_wb_d.mem_addr  = dmem_addr;
+        mem_wb_d.mem_wdata = dmem_wdata;
+        mem_wb_d.mem_wstrb = dmem_wstrb;
     end
 
     mem_wb_reg u_mem_wb (
