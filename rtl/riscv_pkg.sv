@@ -76,6 +76,7 @@ package riscv_pkg;
     typedef struct packed {
         logic       valid;
         word_t      pc;
+        word_t      instruction;
         word_t      rs1_data;
         word_t      rs2_data;
         word_t      immediate;
@@ -100,6 +101,7 @@ package riscv_pkg;
     typedef struct packed {
         logic      valid;
         word_t     pc;
+        word_t     instruction;
         word_t     alu_result;
         word_t     rs2_data;
         word_t     pc_plus4;
@@ -112,13 +114,22 @@ package riscv_pkg;
     } ex_mem_t;
 
     typedef struct packed {
-        logic      valid;
-        word_t     alu_result;
-        word_t     load_data;
-        word_t     pc_plus4;
-        reg_addr_t rd;
-        wb_sel_t   wb_sel;
-        logic      reg_write;
+        logic       valid;
+        word_t      pc;
+        word_t      instruction;
+        word_t      alu_result;
+        word_t      load_data;
+        word_t      pc_plus4;
+        reg_addr_t  rd;
+        wb_sel_t    wb_sel;
+        logic       reg_write;
+
+        // Store side-effect information is carried to WB for
+        // architectural retirement observation.
+        logic       mem_write;
+        word_t      mem_addr;
+        word_t      mem_wdata;
+        logic [3:0] mem_wstrb;
     } mem_wb_t;
 
     typedef enum logic [3:0] {
