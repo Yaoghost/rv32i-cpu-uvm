@@ -19,8 +19,9 @@ module uvm_memory_tb;
     logic dmem_we;
     logic dmem_re;
 
-    imem_if imem_vif(clk);
-    dmem_if dmem_vif(clk);
+    imem_if   imem_vif(clk);
+    dmem_if   dmem_vif(clk);
+    retire_if retire_vif(clk);
 
     cpu_pipeline dut (
         .clk         (clk),
@@ -49,6 +50,20 @@ module uvm_memory_tb;
     assign dmem_vif.re    = dmem_re;
     assign dmem_rdata     = dmem_vif.rdata;
 
+    // Retirement observation is taken from the instruction currently
+    // committing at WB. These are observation-only connections.
+    assign retire_vif.rst_n       = rst_n;
+    assign retire_vif.valid       = dut.mem_wb_q.valid;
+    assign retire_vif.pc          = dut.mem_wb_q.pc;
+    assign retire_vif.instruction = dut.mem_wb_q.instruction;
+    assign retire_vif.rd_we       = dut.mem_wb_q.reg_write;
+    assign retire_vif.rd          = dut.mem_wb_q.rd;
+    assign retire_vif.rd_data     = dut.wb_data;
+    assign retire_vif.mem_we      = dut.mem_wb_q.mem_write;
+    assign retire_vif.mem_addr    = dut.mem_wb_q.mem_addr;
+    assign retire_vif.mem_wdata   = dut.mem_wb_q.mem_wdata;
+    assign retire_vif.mem_wstrb   = dut.mem_wb_q.mem_wstrb;
+
     initial begin
         uvm_config_db#(virtual imem_if)::set(
             null, "uvm_test_top.env.imem.*", "vif", imem_vif
@@ -56,6 +71,10 @@ module uvm_memory_tb;
 
         uvm_config_db#(virtual dmem_if)::set(
             null, "uvm_test_top.env.dmem.*", "vif", dmem_vif
+        );
+
+        uvm_config_db#(virtual retire_if)::set(
+            null, "uvm_test_top.env.retire_mon", "vif", retire_vif
         );
 
         run_test("rv32i_memory_smoke_test");
