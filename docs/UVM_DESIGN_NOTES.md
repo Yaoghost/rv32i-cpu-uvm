@@ -85,3 +85,18 @@ The internal memory model is byte-addressed. This matches the DUT's four write s
 The DMEM monitor samples address, write data, read data, strobes, and read/write controls. It publishes a complete memory transaction but does not determine whether the transaction is architecturally correct. Checking belongs in the scoreboard/reference-model layer.
 
 The initial memory smoke program performs a store followed by a load and then immediately consumes the load result. This exercises the DMEM responder together with the existing pipeline load-use hazard handling.
+
+
+## Retirement monitoring
+
+Retirement is not modeled as an agent because it is not an external protocol and requires no stimulus. A standalone passive monitor is sufficient.
+
+The pipeline carries PC, instruction, register-write information, and store side-effect metadata to WB so one coherent architectural event can be observed per retired instruction. This avoids checking speculative or wrong-path instructions that may appear in IF, ID, or EX but never become architecturally visible.
+
+The retire transaction contains:
+- PC
+- instruction
+- register-write enable, destination register, and writeback data
+- store enable, address, data, and write strobes
+
+This transaction is the DUT-side input that the future scoreboard will compare against the independent architectural reference model.
