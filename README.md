@@ -119,9 +119,14 @@ Pipeline SVA checks are kept in `tb/assertions/pipeline_assertions.sv` and bound
 
 ## UVM environment
 
-The UVM environment now contains active IMEM and DMEM agents. The IMEM agent supplies an address-indexed program image and monitors fetches. The DMEM agent models byte-addressed state, applies DUT write strobes on stores, returns zero-wait-state read data on loads, and publishes observed memory transactions through an analysis port. Agents are responsible for protocol stimulus/response and observation; architectural correctness checking is intentionally deferred to the reference model and scoreboard.
+The UVM environment now contains active IMEM and DMEM agents plus a passive retire monitor. The IMEM agent supplies an address-indexed program image and monitors fetches. The DMEM agent models byte-addressed state, applies DUT write strobes on stores, returns zero-wait-state read data on loads, and publishes observed memory transactions through an analysis port. Agents are responsible for protocol stimulus/response and observation; architectural correctness checking is intentionally deferred to the reference model and scoreboard.
 
 
 ### UVM design rationale
 
 The CPU-level UVM environment is organized around external transaction boundaries rather than internal RTL blocks. IMEM and DMEM are modeled as agents because they are independently driven/monitored interfaces. Internal blocks such as the ALU, decoder, forwarding logic, and pipeline registers remain implementation details at this verification level. Detailed design reasoning is captured in `docs/UVM_DESIGN_NOTES.md`.
+
+
+### Retirement observation
+
+A passive retire monitor observes the instruction that reaches WB and publishes one architectural transaction containing PC, instruction, register-write information, and store side-effect information. Retirement is modeled as a standalone monitor rather than an agent because it is observation-only and has no driver or sequencer responsibility.
