@@ -20,6 +20,8 @@ package rv32i_uvm_pkg;
     `include "retire_item.sv"
     `include "retire_monitor.sv"
 
+    `include "rv32i_ref_model.sv"
+
     `include "rv32i_env.sv"
     `include "imem_smoke_sequence.sv"
     `include "memory_smoke_sequence.sv"
