@@ -6,6 +6,7 @@ class rv32i_env extends uvm_env;
     dmem_agent       dmem;
     retire_monitor   retire_mon;
     rv32i_ref_model  ref_model;
+    rv32i_scoreboard scoreboard;
 
     function new(string name = "rv32i_env", uvm_component parent = null);
         super.new(name, parent);
@@ -18,12 +19,19 @@ class rv32i_env extends uvm_env;
         dmem       = dmem_agent::type_id::create("dmem", this);
         retire_mon = retire_monitor::type_id::create("retire_mon", this);
         ref_model  = rv32i_ref_model::type_id::create("ref_model", this);
+        scoreboard = rv32i_scoreboard::type_id::create("scoreboard", this);
     endfunction
 
     function void connect_phase(uvm_phase phase);
         super.connect_phase(phase);
 
+        // One observed retirement is broadcast to both the predictor and
+        // the scoreboard's actual stream.
         retire_mon.ap.connect(ref_model.retire_imp);
+        retire_mon.ap.connect(scoreboard.actual_fifo.analysis_export);
+
+        // Independently predicted retirement results feed the expected stream.
+        ref_model.expected_ap.connect(scoreboard.expected_fifo.analysis_export);
     endfunction
 
 endclass
