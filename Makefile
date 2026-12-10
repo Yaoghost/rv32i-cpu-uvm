@@ -246,6 +246,7 @@ uvm-memory:
 		+incdir+tb/uvm/imem \
 		+incdir+tb/uvm/dmem \
 		+incdir+tb/uvm/retire \
+		+incdir+tb/uvm/refmodel \
 		+incdir+tb/uvm/env \
 		+incdir+tb/uvm/sequences \
 		+incdir+tb/uvm/tests \
