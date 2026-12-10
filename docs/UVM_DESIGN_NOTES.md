@@ -111,3 +111,18 @@ The retire monitor provides the PC and instruction used to identify the instruct
 The first implementation covers the main integer ALU operations, immediate ALU operations, LUI, AUIPC, JAL/JALR link writes, loads, and stores. Branches currently have no register/memory side effect in the expected transaction; independent next-PC checking will be added separately.
 
 Current limitation: instruction identity is still synchronized from the DUT retire transaction. A later strengthening step should give the model an independent program image / expected-PC stream so the environment can also detect corruption of the instruction carried through the DUT pipeline.
+
+
+## Scoreboard architecture
+
+The scoreboard consumes two ordered retirement streams:
+- actual retire transactions from the DUT retire monitor
+- expected retire transactions from the architectural reference model
+
+Two `uvm_tlm_analysis_fifo` instances decouple arrival timing and allow the scoreboard run phase to block until one transaction from each stream is available. The scoreboard compares transactions in retirement order.
+
+The comparison always checks the side-effect enables first. Register destination/data are compared only when a register write is expected. Store address/data/strobes are compared only when a store is expected. This avoids treating don't-care payload fields as architectural mismatches.
+
+The scoreboard does not predict behavior. Prediction belongs to the reference model; checking belongs to the scoreboard.
+
+PC and instruction are currently compared primarily for alignment/debug because the reference model still receives instruction identity from the DUT retire stream. Independent expected-PC/program-image prediction remains a future strengthening step.
