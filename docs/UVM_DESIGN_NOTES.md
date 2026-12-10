@@ -100,3 +100,14 @@ The retire transaction contains:
 - store enable, address, data, and write strobes
 
 This transaction is the DUT-side input that the future scoreboard will compare against the independent architectural reference model.
+
+
+## Architectural reference model
+
+The reference model represents architectural RV32I behavior rather than the DUT pipeline microarchitecture. It owns an independent register file and byte-addressed memory model and computes expected architectural side effects from instruction semantics.
+
+The retire monitor provides the PC and instruction used to identify the instruction being modeled. The reference model does not use DUT ALU results, DUT register-file contents, or DUT writeback data to compute expected register and memory effects.
+
+The first implementation covers the main integer ALU operations, immediate ALU operations, LUI, AUIPC, JAL/JALR link writes, loads, and stores. Branches currently have no register/memory side effect in the expected transaction; independent next-PC checking will be added separately.
+
+Current limitation: instruction identity is still synchronized from the DUT retire transaction. A later strengthening step should give the model an independent program image / expected-PC stream so the environment can also detect corruption of the instruction carried through the DUT pipeline.
