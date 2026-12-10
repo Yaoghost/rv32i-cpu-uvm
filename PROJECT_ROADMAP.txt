@@ -20,7 +20,7 @@
 [16] Assertions                 IMPLEMENTED (awaiting Xcelium test)
 [17] UVM Agents                 IN PROGRESS (IMEM + DMEM agents + retire monitor implemented; awaiting Xcelium test)
 [18] Reference Model            IN PROGRESS (architectural register/memory model implemented)
-[19] Scoreboard                 TODO
+[19] Scoreboard                 IMPLEMENTED (awaiting Xcelium test)
 [20] Coverage / Regression      TODO
 [21] Branch Prediction          TODO
 [22] Superscalar Frontend       TODO
