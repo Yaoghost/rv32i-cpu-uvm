@@ -56,7 +56,7 @@ module uvm_memory_tb;
     assign retire_vif.valid       = dut.mem_wb_q.valid;
     assign retire_vif.pc          = dut.mem_wb_q.pc;
     assign retire_vif.instruction = dut.mem_wb_q.instruction;
-    assign retire_vif.rd_we       = dut.mem_wb_q.reg_write;
+    assign retire_vif.rd_we       = dut.mem_wb_q.reg_write && (dut.mem_wb_q.rd != 5'd0);
     assign retire_vif.rd          = dut.mem_wb_q.rd;
     assign retire_vif.rd_data     = dut.wb_data;
     assign retire_vif.mem_we      = dut.mem_wb_q.mem_write;
