@@ -123,6 +123,23 @@ class rv32i_scoreboard extends uvm_scoreboard;
                 UVM_MEDIUM)
     endfunction
 
+    function void check_phase(uvm_phase phase);
+        super.check_phase(phase);
+
+        if (compare_count == 0) begin
+            error_count++;
+            `uvm_error("SB_NO_CHECKS",
+                "No retired instructions were compared; test is not self-checking")
+        end
+
+        if ((actual_fifo.used() != 0) || (expected_fifo.used() != 0)) begin
+            error_count++;
+            `uvm_error("SB_UNMATCHED",
+                $sformatf("Unmatched transactions remain: actual=%0d expected=%0d",
+                          actual_fifo.used(), expected_fifo.used()))
+        end
+    endfunction
+
     function void report_phase(uvm_phase phase);
         super.report_phase(phase);
 
