@@ -126,3 +126,24 @@ The comparison always checks the side-effect enables first. Register destination
 The scoreboard does not predict behavior. Prediction belongs to the reference model; checking belongs to the scoreboard.
 
 PC and instruction are currently compared primarily for alignment/debug because the reference model still receives instruction identity from the DUT retire stream. Independent expected-PC/program-image prediction remains a future strengthening step.
+
+
+## Functional coverage
+
+Functional coverage is sampled from retired instructions rather than fetched instructions. This prevents wrong-path or flushed instructions from being counted as architecturally exercised.
+
+The coverage component is a `uvm_subscriber #(retire_item)`. The retire monitor broadcasts committed transactions to the coverage subscriber, which decodes instruction fields and samples a covergroup.
+
+Initial coverage points include:
+- major RV32I opcode classes
+- register-register ALU operation encodings
+- immediate ALU operation encodings
+- load widths and signed/unsigned variants
+- store widths
+- branch condition types
+- architectural source/destination register usage
+- register-write and memory-write side-effect activity
+
+Coverage does not determine correctness. The scoreboard remains responsible for comparing expected and actual behavior.
+
+Taken/not-taken branch coverage and other control-flow outcome coverage are intentionally deferred until the retirement/trace information can represent those outcomes cleanly.
