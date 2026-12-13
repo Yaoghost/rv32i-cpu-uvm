@@ -147,3 +147,17 @@ Initial coverage points include:
 Coverage does not determine correctness. The scoreboard remains responsible for comparing expected and actual behavior.
 
 Taken/not-taken branch coverage and other control-flow outcome coverage are intentionally deferred until the retirement/trace information can represent those outcomes cleanly.
+
+
+## Base test pattern
+
+All specialized tests inherit from `rv32i_base_test`. The base test owns construction of the shared `rv32i_env`, while each derived test is responsible for choosing and starting its stimulus sequence.
+
+This keeps the verification infrastructure reusable:
+
+- the environment defines agents, monitoring, prediction, checking, and coverage
+- the base test creates that environment once
+- derived tests select the scenario
+- sequences describe the program stimulus
+
+The smoke tests no longer duplicate environment construction code.
