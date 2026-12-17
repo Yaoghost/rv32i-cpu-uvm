@@ -175,3 +175,23 @@ Initial directed regression tests are:
 The Makefile exposes a generic `uvm-test` target plus named wrappers and a `uvm-regression` target that executes the directed tests sequentially.
 
 Branch/control-flow tests are intentionally not claimed as fully self-checking yet because the current reference model still receives retired PC/instruction identity from the DUT. Independent expected-PC/program-image prediction is required before a branch-path regression can reliably detect wrong control-flow decisions.
+
+
+## Independent instruction-stream prediction
+
+The reference model now owns its own instruction-stream state instead of deriving the expected PC/instruction from DUT retirement.
+
+The IMEM driver publishes each stimulus-side program-load transaction through an analysis port. The reference model receives those transactions through a named program analysis implementation and stores them in a model-owned `program_image`.
+
+The reference model also owns `expected_pc`, initialized to the architectural reset PC. On each retirement trigger it:
+1. fetches the expected instruction from `program_image[expected_pc]`
+2. predicts the architectural side effects from model-owned register/memory state
+3. predicts the next PC for sequential flow, branches, JAL, and JALR
+4. publishes the independently generated expected retirement transaction
+5. advances `expected_pc`
+
+Two named analysis implementations are used because the model has two different incoming transaction types/callbacks:
+- `write_program(imem_item)`
+- `write_retire(retire_item)`
+
+This makes PC/instruction comparison in the scoreboard capable of detecting wrong-path retirement and control-flow errors. Xcelium validation is still required before marking this stage PASS.
