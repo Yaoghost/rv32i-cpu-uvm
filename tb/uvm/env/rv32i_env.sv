@@ -29,6 +29,7 @@ class rv32i_env extends uvm_env;
 
         // One observed retirement is broadcast to both the predictor and
         // the scoreboard's actual stream.
+        imem.driver.program_ap.connect(ref_model.program_imp);
         retire_mon.ap.connect(ref_model.retire_imp);
         retire_mon.ap.connect(scoreboard.actual_fifo.analysis_export);
         retire_mon.ap.connect(coverage.analysis_export);
