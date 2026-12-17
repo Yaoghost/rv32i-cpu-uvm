@@ -161,3 +161,17 @@ This keeps the verification infrastructure reusable:
 - sequences describe the program stimulus
 
 The smoke tests no longer duplicate environment construction code.
+
+
+## Regression test selection
+
+The shared UVM top is test-agnostic and calls `run_test()` with no hardcoded class name. Individual tests are selected using `+UVM_TESTNAME`, allowing the same compiled verification architecture to run different derived tests.
+
+Initial directed regression tests are:
+- memory smoke
+- arithmetic
+- forwarding dependency chains
+
+The Makefile exposes a generic `uvm-test` target plus named wrappers and a `uvm-regression` target that executes the directed tests sequentially.
+
+Branch/control-flow tests are intentionally not claimed as fully self-checking yet because the current reference model still receives retired PC/instruction identity from the DUT. Independent expected-PC/program-image prediction is required before a branch-path regression can reliably detect wrong control-flow decisions.
