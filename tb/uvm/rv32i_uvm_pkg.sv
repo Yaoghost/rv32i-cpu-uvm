@@ -5,6 +5,9 @@ package rv32i_uvm_pkg;
 
     `include "uvm_macros.svh"
 
+    `uvm_analysis_imp_decl(_retire)
+    `uvm_analysis_imp_decl(_program)
+
     `include "imem_item.sv"
     `include "imem_sequencer.sv"
     `include "imem_driver.sv"
