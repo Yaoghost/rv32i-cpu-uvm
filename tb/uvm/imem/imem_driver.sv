@@ -5,8 +5,11 @@ class imem_driver extends uvm_driver #(imem_item);
     virtual imem_if vif;
     riscv_pkg::word_t memory [riscv_pkg::word_t];
 
+    uvm_analysis_port #(imem_item) program_ap;
+
     function new(string name = "imem_driver", uvm_component parent = null);
         super.new(name, parent);
+        program_ap = new("program_ap", this);
     endfunction
 
     function void build_phase(uvm_phase phase);
@@ -31,6 +34,10 @@ class imem_driver extends uvm_driver #(imem_item);
 
             // Sequence items program the memory image.
             memory[req.address] = req.instruction;
+
+            // Broadcast the same stimulus-side program entry to consumers
+            // such as the architectural reference model.
+            program_ap.write(req);
 
             seq_item_port.item_done();
         end
