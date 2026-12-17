@@ -77,7 +77,7 @@ module uvm_memory_tb;
             null, "uvm_test_top.env.retire_mon", "vif", retire_vif
         );
 
-        run_test("rv32i_memory_smoke_test");
+        run_test();
     end
 
     initial begin
