@@ -2,8 +2,9 @@ class rv32i_ref_model extends uvm_component;
 
     `uvm_component_utils(rv32i_ref_model)
 
-    // Actual retired instructions arrive here.
-    uvm_analysis_imp #(retire_item, rv32i_ref_model) retire_imp;
+    // Two independent analysis inputs use named callbacks.
+    uvm_analysis_imp_retire  #(retire_item, rv32i_ref_model) retire_imp;
+    uvm_analysis_imp_program #(imem_item,   rv32i_ref_model) program_imp;
 
     // Expected architectural result is published here for the scoreboard.
     uvm_analysis_port #(retire_item) expected_ap;
@@ -11,20 +12,32 @@ class rv32i_ref_model extends uvm_component;
     riscv_pkg::word_t regs [0:31];
     logic [7:0]       memory [riscv_pkg::word_t];
 
+    // Independent instruction-stream state.
+    riscv_pkg::word_t program_image [riscv_pkg::word_t];
+    riscv_pkg::word_t expected_pc;
+
     function new(string name = "rv32i_ref_model", uvm_component parent = null);
         super.new(name, parent);
-        retire_imp   = new("retire_imp", this);
-        expected_ap  = new("expected_ap", this);
+        retire_imp  = new("retire_imp", this);
+        program_imp = new("program_imp", this);
+        expected_ap = new("expected_ap", this);
+
+        expected_pc = 32'h0000_0000;
 
         foreach (regs[i])
             regs[i] = '0;
     endfunction
 
-    // The retire monitor calls this function through retire_imp.
-    // We use the retired PC/instruction to identify the architectural
-    // instruction being modeled, but compute its expected effects from
-    // our own register and memory state.
-    function void write(retire_item actual);
+    // The IMEM stimulus path calls this through program_imp. The model
+    // learns the program independently of DUT retirement.
+    function void write_program(imem_item item);
+        program_image[item.address] = item.instruction;
+    endfunction
+
+    // The retire monitor calls this through retire_imp. The actual
+    // transaction acts only as the trigger/actual side of the comparison;
+    // the expected PC and instruction come from model-owned state.
+    function void write_retire(retire_item actual);
         retire_item expected;
 
         riscv_pkg::word_t instr;
@@ -39,6 +52,8 @@ class rv32i_ref_model extends uvm_component;
         riscv_pkg::word_t addr;
         riscv_pkg::word_t aligned_addr;
         riscv_pkg::word_t raw_word;
+        riscv_pkg::word_t next_pc;
+        logic             branch_taken;
 
         riscv_pkg::reg_addr_t rs1;
         riscv_pkg::reg_addr_t rs2;
@@ -50,8 +65,15 @@ class rv32i_ref_model extends uvm_component;
 
         expected = retire_item::type_id::create("expected");
 
-        instr  = actual.instruction;
-        pc     = actual.pc;
+        pc = expected_pc;
+
+        // The IMEM driver defines unmapped instruction addresses as NOPs,
+        // so the reference model mirrors that stimulus-side memory rule.
+        if (program_image.exists(pc))
+            instr = program_image[pc];
+        else
+            instr = 32'h00000013;
+
         opcode = instr[6:0];
         rd     = instr[11:7];
         funct3 = instr[14:12];
@@ -61,6 +83,9 @@ class rv32i_ref_model extends uvm_component;
 
         rs1_val = regs[rs1];
         rs2_val = regs[rs2];
+
+        next_pc      = pc + 32'd4;
+        branch_taken = 1'b0;
 
         imm_i = {{20{instr[31]}}, instr[31:20]};
         imm_s = {{20{instr[31]}}, instr[31:25], instr[11:7]};
@@ -150,10 +175,31 @@ class rv32i_ref_model extends uvm_component;
                 expected.rd_data = pc + imm_u;
             end
 
-            OPCODE_JAL,
+            OPCODE_JAL: begin
+                expected.rd_we   = (rd != 5'd0);
+                expected.rd_data = pc + 32'd4;
+                next_pc          = pc + imm_j;
+            end
+
             OPCODE_JALR: begin
                 expected.rd_we   = (rd != 5'd0);
                 expected.rd_data = pc + 32'd4;
+                next_pc          = (rs1_val + imm_i) & 32'hFFFF_FFFE;
+            end
+
+            OPCODE_BRANCH: begin
+                case (funct3)
+                    3'b000: branch_taken = (rs1_val == rs2_val);                    // BEQ
+                    3'b001: branch_taken = (rs1_val != rs2_val);                    // BNE
+                    3'b100: branch_taken = ($signed(rs1_val) <  $signed(rs2_val));  // BLT
+                    3'b101: branch_taken = ($signed(rs1_val) >= $signed(rs2_val));  // BGE
+                    3'b110: branch_taken = (rs1_val <  rs2_val);                    // BLTU
+                    3'b111: branch_taken = (rs1_val >= rs2_val);                    // BGEU
+                    default: branch_taken = 1'b0;
+                endcase
+
+                if (branch_taken)
+                    next_pc = pc + imm_b;
             end
 
             OPCODE_STORE: begin
@@ -251,6 +297,10 @@ class rv32i_ref_model extends uvm_component;
             regs[expected.rd] = expected.rd_data;
 
         regs[0] = '0;
+
+        // Advance the model's own architectural instruction stream only
+        // after the expected effects of the current instruction are known.
+        expected_pc = next_pc;
 
         expected_ap.write(expected);
     endfunction
