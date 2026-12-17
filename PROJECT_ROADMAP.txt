@@ -21,7 +21,7 @@
 [17] UVM Agents                 DONE (IMEM + DMEM agents + retire monitor; Xcelium memory smoke PASS)
 [18] Reference Model            IN PROGRESS (architectural register/memory model implemented; memory smoke prediction PASS)
 [19] Scoreboard                 DONE (Xcelium memory smoke PASS: 13 retire comparisons, 0 mismatches)
-[20] Coverage / Regression      IN PROGRESS (retired-instruction functional coverage implemented; awaiting Xcelium test)
+[20] Coverage / Regression      IN PROGRESS (coverage + selectable arithmetic/forwarding regression tests implemented; awaiting Xcelium regression)
 [21] Branch Prediction          TODO
 [22] Superscalar Frontend       TODO
 [23] Register Renaming          TODO
