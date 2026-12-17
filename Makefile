@@ -1,4 +1,4 @@
-.PHONY: alu regfile imm decoder control cpu rv32i-regression misaligned trap system control-flow pipeline-regs pipeline pipeline-hazards pipeline-control pipeline-assertions uvm-imem uvm-memory clean
+.PHONY: alu regfile imm decoder control cpu rv32i-regression misaligned trap system control-flow pipeline-regs pipeline pipeline-hazards pipeline-control pipeline-assertions uvm-imem uvm-test uvm-memory uvm-arithmetic uvm-forwarding uvm-regression clean
 
 alu:
 	xrun -sv rtl/riscv_pkg.sv rtl/core/alu.sv tb/unit/alu_tb.sv
@@ -241,8 +241,10 @@ uvm-imem:
 		tb/uvm/top/uvm_imem_tb.sv \
 		-top uvm_imem_tb
 
-uvm-memory:
+uvm-test:
+	@if [ -z "$(TEST)" ]; then echo "Usage: make uvm-test TEST=<uvm_test_class>"; exit 2; fi
 	xrun -uvm -sv \
+		+UVM_TESTNAME=$(TEST) \
 		+incdir+tb/uvm/imem \
 		+incdir+tb/uvm/dmem \
 		+incdir+tb/uvm/retire \
@@ -275,3 +277,20 @@ uvm-memory:
 		tb/uvm/rv32i_uvm_pkg.sv \
 		tb/uvm/top/uvm_memory_tb.sv \
 		-top uvm_memory_tb
+
+uvm-memory:
+	$(MAKE) uvm-test TEST=rv32i_memory_smoke_test
+
+uvm-arithmetic:
+	$(MAKE) uvm-test TEST=rv32i_arithmetic_test
+
+uvm-forwarding:
+	$(MAKE) uvm-test TEST=rv32i_forwarding_test
+
+uvm-regression:
+	$(MAKE) clean
+	$(MAKE) uvm-memory
+	$(MAKE) clean
+	$(MAKE) uvm-arithmetic
+	$(MAKE) clean
+	$(MAKE) uvm-forwarding
