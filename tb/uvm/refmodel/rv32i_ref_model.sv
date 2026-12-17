@@ -287,8 +287,8 @@ class rv32i_ref_model extends uvm_component;
             end
 
             default: begin
-                // Branches, FENCE, and other no-register-write
-                // instructions produce no side effect in this first model.
+                // FENCE and other instructions with no modeled architectural
+                // register/memory side effect fall through here.
             end
         endcase
 
