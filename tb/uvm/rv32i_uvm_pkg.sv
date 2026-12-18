@@ -35,6 +35,7 @@ package rv32i_uvm_pkg;
     `include "branch_sequence.sv"
     `include "jump_sequence.sv"
     `include "random_alu_sequence.sv"
+    `include "coverage_closure_sequence.sv"
     `include "rv32i_base_test.sv"
     `include "rv32i_imem_smoke_test.sv"
     `include "rv32i_memory_smoke_test.sv"
@@ -43,5 +44,6 @@ package rv32i_uvm_pkg;
     `include "rv32i_branch_test.sv"
     `include "rv32i_jump_test.sv"
     `include "rv32i_random_alu_test.sv"
+    `include "rv32i_coverage_closure_test.sv"
 
 endpackage
