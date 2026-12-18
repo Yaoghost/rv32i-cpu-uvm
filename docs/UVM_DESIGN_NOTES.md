@@ -195,3 +195,20 @@ Two named analysis implementations are used because the model has two different 
 - `write_retire(retire_item)`
 
 This makes PC/instruction comparison in the scoreboard capable of detecting wrong-path retirement and control-flow errors. Xcelium validation is still required before marking this stage PASS.
+
+
+## Branch regression
+
+The branch regression uses the reference model's independent `program_image` and `expected_pc` state. It exercises all six RV32I conditional branch types and includes both taken and not-taken outcomes.
+
+Taken branches deliberately place recognizable register-writing instructions on the fall-through path. Those instructions must be flushed and must never retire. Not-taken branches place required instructions on the fall-through path. A wrong branch decision, wrong target, or failed flush therefore changes the retirement PC/instruction stream and is detected by the scoreboard.
+
+The current branch program exercises:
+- BEQ taken
+- BNE not taken
+- BLT taken using a negative signed operand
+- BGE taken
+- BLTU not taken for the same bit pattern interpreted unsigned
+- BGEU taken
+
+This simultaneously checks signed versus unsigned branch comparison semantics.
