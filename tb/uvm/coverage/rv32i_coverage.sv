@@ -17,6 +17,8 @@ class rv32i_coverage extends uvm_subscriber #(retire_item);
     logic rd_we;
     logic mem_we;
 
+    int unsigned sample_count;
+
     covergroup retire_cg;
         option.per_instance = 1;
 
@@ -113,6 +115,7 @@ class rv32i_coverage extends uvm_subscriber #(retire_item);
                  uvm_component parent = null);
         super.new(name, parent);
         retire_cg = new();
+        sample_count = 0;
     endfunction
 
     function void write(retire_item t);
@@ -146,6 +149,24 @@ class rv32i_coverage extends uvm_subscriber #(retire_item);
                    (opcode == riscv_pkg::OPCODE_BRANCH);
 
         retire_cg.sample();
+        sample_count++;
+    endfunction
+
+    function void report_phase(uvm_phase phase);
+        real coverage_pct;
+
+        super.report_phase(phase);
+        coverage_pct = retire_cg.get_inst_coverage();
+
+        `uvm_info(
+            "COV_SUMMARY",
+            $sformatf(
+                "Retirement functional coverage: %0.2f%% across %0d retired instructions",
+                coverage_pct,
+                sample_count
+            ),
+            UVM_LOW
+        )
     endfunction
 
 endclass
