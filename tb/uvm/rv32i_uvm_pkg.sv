@@ -33,11 +33,13 @@ package rv32i_uvm_pkg;
     `include "arithmetic_sequence.sv"
     `include "forwarding_sequence.sv"
     `include "branch_sequence.sv"
+    `include "jump_sequence.sv"
     `include "rv32i_base_test.sv"
     `include "rv32i_imem_smoke_test.sv"
     `include "rv32i_memory_smoke_test.sv"
     `include "rv32i_arithmetic_test.sv"
     `include "rv32i_forwarding_test.sv"
     `include "rv32i_branch_test.sv"
+    `include "rv32i_jump_test.sv"
 
 endpackage
