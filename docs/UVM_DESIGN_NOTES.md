@@ -225,3 +225,19 @@ Every other generated instruction consumes the previous instruction's destinatio
 The first random generator intentionally excludes random control flow and memory operations. This keeps failures reproducible and diagnosable while the verification environment matures. Random branches/jumps require a program generator that guarantees reachable targets and bounded execution.
 
 The coverage subscriber now reports its instance coverage percentage and number of sampled retired instructions during report_phase.
+
+
+## Deterministic coverage closure
+
+Coverage closure is not left entirely to constrained random stimulus. A dedicated directed sequence explicitly exercises bins that are not guaranteed by the earlier smoke/regression tests.
+
+The closure sequence covers:
+- all RV32I register-register ALU operations, including SRA
+- all OP-IMM funct3 classes plus separate SRLI/SRAI cases
+- LUI and AUIPC
+- SB, SH, and SW
+- LB, LH, LW, LBU, and LHU
+
+The memory portion writes a known all-ones value and reloads it with signed and unsigned byte/halfword operations, allowing the scoreboard/reference model to validate both memory semantics and sign/zero extension while the coverage model closes the corresponding bins.
+
+The sequence uses explicit instruction encoder helper functions rather than opaque hexadecimal literals so the relationship between ISA fields and generated machine code remains visible.
