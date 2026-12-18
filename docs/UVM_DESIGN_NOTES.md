@@ -212,3 +212,16 @@ The current branch program exercises:
 - BGEU taken
 
 This simultaneously checks signed versus unsigned branch comparison semantics.
+
+
+## Constrained-random ALU regression
+
+A first constrained-random program generator exercises valid RV32I OP and OP-IMM instructions while keeping the program linear and architecturally coherent.
+
+The sequence first initializes a subset of registers with non-zero ADDI values. It then generates randomized arithmetic/logic instructions with legal encodings, randomized destination/source registers, immediates, and shift amounts.
+
+Every other generated instruction consumes the previous instruction's destination register as rs1. This deliberately creates frequent RAW dependencies so the random test stresses forwarding as well as ALU correctness.
+
+The first random generator intentionally excludes random control flow and memory operations. This keeps failures reproducible and diagnosable while the verification environment matures. Random branches/jumps require a program generator that guarantees reachable targets and bounded execution.
+
+The coverage subscriber now reports its instance coverage percentage and number of sampled retired instructions during report_phase.
