@@ -14,6 +14,7 @@ module rename_checkpoint_buffer
 
     input logic     recover_valid,
     input rob_idx_t recover_rob_idx,
+    input logic     flush_all,
     output logic    recover_hit,
     output phys_reg_t recover_map [0:REG_COUNT-1],
     output logic [PHYS_REG_COUNT-1:0] recover_free_mask
@@ -39,6 +40,9 @@ module rename_checkpoint_buffer
                 for (int r = 0; r < REG_COUNT; r++)
                     saved_map[i][r] <= phys_reg_t'(r);
             end
+        end else if (flush_all) begin
+            for (int i = 0; i < ROB_ENTRIES; i++)
+                valid[i] <= 1'b0;
         end else begin
             if (checkpoint_valid) begin
                 valid[checkpoint_rob_idx] <= 1'b1;
