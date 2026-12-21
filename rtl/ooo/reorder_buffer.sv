@@ -17,11 +17,16 @@ module reorder_buffer
 
     input logic     recover_valid,
     input rob_idx_t recover_rob_idx,
+    input logic     flush_all,
 
     output logic     commit_valid0,
     output ooo_uop_t commit_uop0,
     output logic     commit_valid1,
     output ooo_uop_t commit_uop1,
+
+    output logic      head_exception_valid,
+    output ooo_uop_t  head_exception_uop,
+    output logic [3:0] head_exception_cause,
 
     output logic [$clog2(ROB_ENTRIES+1)-1:0] occupancy,
     output rob_idx_t head_idx,
@@ -31,6 +36,8 @@ module reorder_buffer
     ooo_uop_t entries [0:ROB_ENTRIES-1];
     logic     valid   [0:ROB_ENTRIES-1];
     logic     done    [0:ROB_ENTRIES-1];
+    logic     exception [0:ROB_ENTRIES-1];
+    logic [3:0] exception_cause [0:ROB_ENTRIES-1];
 
     rob_idx_t head;
     rob_idx_t tail;
@@ -66,12 +73,20 @@ module reorder_buffer
         commit_count  = 2'd0;
         next_head     = rob_idx_t'(head + 1'b1);
 
-        if ((count != 0) && valid[head] && done[head]) begin
+        head_exception_valid = 1'b0;
+        head_exception_uop   = '0;
+        head_exception_cause = '0;
+
+        if ((count != 0) && valid[head] && done[head] && exception[head]) begin
+            head_exception_valid = 1'b1;
+            head_exception_uop   = entries[head];
+            head_exception_cause = exception_cause[head];
+        end else if ((count != 0) && valid[head] && done[head]) begin
             commit_valid0 = 1'b1;
             commit_uop0   = entries[head];
             commit_count  = 2'd1;
 
-            if ((count > 1) && valid[next_head] && done[next_head]) begin
+            if ((count > 1) && valid[next_head] && done[next_head] && !exception[next_head]) begin
                 commit_valid1 = 1'b1;
                 commit_uop1   = entries[next_head];
                 commit_count  = 2'd2;
@@ -95,6 +110,18 @@ module reorder_buffer
                 entries[i] <= '0;
                 valid[i]   <= 1'b0;
                 done[i]    <= 1'b0;
+                exception[i] <= 1'b0;
+                exception_cause[i] <= '0;
+            end
+        end else if (flush_all) begin
+            head  <= '0;
+            tail  <= '0;
+            count <= '0;
+            for (int i = 0; i < ROB_ENTRIES; i++) begin
+                valid[i] <= 1'b0;
+                done[i]  <= 1'b0;
+                exception[i] <= 1'b0;
+                exception_cause[i] <= '0;
             end
         end else if (recover_valid) begin
             int unsigned keep_count;
@@ -105,26 +132,36 @@ module reorder_buffer
                     (rob_distance(head, rob_idx_t'(i)) >= keep_count)) begin
                     valid[i] <= 1'b0;
                     done[i]  <= 1'b0;
+                    exception[i] <= 1'b0;
+                    exception_cause[i] <= '0;
                 end
             end
 
             tail  <= rob_idx_t'(recover_rob_idx + 1'b1);
             count <= keep_count[$clog2(ROB_ENTRIES+1)-1:0];
         end else begin
-            if (wb0.valid && valid[wb0.rob_idx])
-                done[wb0.rob_idx] <= 1'b1;
+            if (wb0.valid && valid[wb0.rob_idx]) begin
+                done[wb0.rob_idx]            <= 1'b1;
+                exception[wb0.rob_idx]       <= wb0.exception;
+                exception_cause[wb0.rob_idx] <= wb0.exception_cause;
+            end
 
-            if (wb1.valid && valid[wb1.rob_idx])
-                done[wb1.rob_idx] <= 1'b1;
+            if (wb1.valid && valid[wb1.rob_idx]) begin
+                done[wb1.rob_idx]            <= 1'b1;
+                exception[wb1.rob_idx]       <= wb1.exception;
+                exception_cause[wb1.rob_idx] <= wb1.exception_cause;
+            end
 
             if (commit_valid0) begin
                 valid[head] <= 1'b0;
                 done[head]  <= 1'b0;
+                exception[head] <= 1'b0;
             end
 
             if (commit_valid1) begin
                 valid[next_head] <= 1'b0;
                 done[next_head]  <= 1'b0;
+                exception[next_head] <= 1'b0;
             end
 
             if (dispatch_count != 0) begin
@@ -132,6 +169,8 @@ module reorder_buffer
                 entries[tail].rob_idx <= tail;
                 valid[tail]           <= 1'b1;
                 done[tail]            <= 1'b0;
+                exception[tail]       <= 1'b0;
+                exception_cause[tail] <= '0;
             end
 
             if (dispatch_count == 2) begin
@@ -141,6 +180,8 @@ module reorder_buffer
                 entries[tail1].rob_idx <= tail1;
                 valid[tail1]           <= 1'b1;
                 done[tail1]            <= 1'b0;
+                exception[tail1]       <= 1'b0;
+                exception_cause[tail1] <= '0;
             end
 
             head  <= rob_idx_t'(head + commit_count);
