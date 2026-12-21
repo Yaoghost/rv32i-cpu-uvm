@@ -27,7 +27,9 @@ module physical_register_file
     input  word_t     wb_data0,
     input  logic      wb_valid1,
     input  phys_reg_t wb_prd1,
-    input  word_t     wb_data1
+    input  word_t     wb_data1,
+
+    output logic      ready_state [0:PHYS_REG_COUNT-1]
 );
 
     word_t regs [0:PHYS_REG_COUNT-1];
@@ -42,6 +44,11 @@ module physical_register_file
     assign rready1 = (raddr1 == '0) ? 1'b1 : ready[raddr1];
     assign rready2 = (raddr2 == '0) ? 1'b1 : ready[raddr2];
     assign rready3 = (raddr3 == '0) ? 1'b1 : ready[raddr3];
+
+    always_comb begin
+        for (int i = 0; i < PHYS_REG_COUNT; i++)
+            ready_state[i] = (i == 0) ? 1'b1 : ready[i];
+    end
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
