@@ -8,7 +8,7 @@ class rv32i_ooo_microarch_coverage extends uvm_component;
     logic [1:0] issue_width;
     logic [1:0] commit_width;
 
-    covergroup ooo_cg @(posedge vif.clk);
+    covergroup ooo_cg;
         option.per_instance = 1;
 
         dispatch_width_cp: coverpoint dispatch_width iff (vif.rst_n) {
@@ -85,11 +85,18 @@ class rv32i_ooo_microarch_coverage extends uvm_component;
         ooo_cg = new();
     endfunction
 
-    always_comb begin
-        dispatch_width = vif.dispatch0 + vif.dispatch1;
-        issue_width    = vif.alu_issue0 + vif.alu_issue1 + vif.mem_issue;
-        commit_width   = vif.commit0 + vif.commit1;
-    end
+    task run_phase(uvm_phase phase);
+        forever begin
+            @(posedge vif.clk);
+
+            if (vif.rst_n) begin
+                dispatch_width = vif.dispatch0 + vif.dispatch1;
+                issue_width    = vif.alu_issue0 + vif.alu_issue1 + vif.mem_issue;
+                commit_width   = vif.commit0 + vif.commit1;
+                ooo_cg.sample();
+            end
+        end
+    endtask
 
     function void report_phase(uvm_phase phase);
         super.report_phase(phase);
