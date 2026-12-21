@@ -15,6 +15,7 @@ module rename_checkpoint_buffer
     input logic     recover_valid,
     input rob_idx_t recover_rob_idx,
     input logic     flush_all,
+    input rob_idx_t rob_head,
     output logic    recover_hit,
     output phys_reg_t recover_map [0:REG_COUNT-1],
     output logic [PHYS_REG_COUNT-1:0] recover_free_mask
@@ -23,6 +24,13 @@ module rename_checkpoint_buffer
     logic valid [0:ROB_ENTRIES-1];
     phys_reg_t saved_map [0:ROB_ENTRIES-1][0:REG_COUNT-1];
     logic [PHYS_REG_COUNT-1:0] saved_free_mask [0:ROB_ENTRIES-1];
+
+    function automatic int unsigned rob_age(input rob_idx_t idx);
+        if (idx >= rob_head)
+            return idx - rob_head;
+        else
+            return ROB_ENTRIES - rob_head + idx;
+    endfunction
 
     always_comb begin
         recover_hit       = recover_valid && valid[recover_rob_idx];
@@ -54,9 +62,15 @@ module rename_checkpoint_buffer
             if (release_valid)
                 valid[release_rob_idx] <= 1'b0;
 
-            // Recovery consumes the checkpoint.
-            if (recover_valid)
-                valid[recover_rob_idx] <= 1'b0;
+            // Recovery consumes this checkpoint and all younger speculative
+            // checkpoints while preserving older unresolved branches.
+            if (recover_valid) begin
+                for (int i = 0; i < ROB_ENTRIES; i++) begin
+                    if (valid[i] &&
+                        (rob_age(rob_idx_t'(i)) >= rob_age(recover_rob_idx)))
+                        valid[i] <= 1'b0;
+                end
+            end
         end
     end
 
