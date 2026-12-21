@@ -21,6 +21,9 @@ module ooo_alu_execution_unit
     word_t alu_result;
     logic  actual_taken;
     word_t actual_target;
+    logic  ecall;
+    logic  ebreak;
+    logic  control_target_misaligned;
 
     always_comb begin
         case (uop.op_a_sel)
@@ -72,11 +75,40 @@ module ooo_alu_execution_unit
                           : (uop.pc + uop.immediate);
         end
 
+        ecall = valid &&
+                (uop.opcode == OPCODE_SYSTEM) &&
+                (uop.instruction[14:12] == 3'b000) &&
+                (uop.instruction[31:20] == 12'h000);
+
+        ebreak = valid &&
+                 (uop.opcode == OPCODE_SYSTEM) &&
+                 (uop.instruction[14:12] == 3'b000) &&
+                 (uop.instruction[31:20] == 12'h001);
+
+        control_target_misaligned = valid &&
+                                    (uop.branch || uop.jump) &&
+                                    actual_taken &&
+                                    (actual_target[1:0] != 2'b00);
+
         result                   = '0;
         result.valid             = valid;
         result.rob_idx           = uop.rob_idx;
         result.prd               = uop.prd;
-        result.exception         = valid && uop.illegal_instr;
+        result.exception         = valid &&
+                                   (uop.illegal_instr ||
+                                    ecall ||
+                                    ebreak ||
+                                    control_target_misaligned);
+        result.exception_cause   = '0;
+
+        if (valid && uop.illegal_instr)
+            result.exception_cause = EXC_ILLEGAL_INSTR;
+        else if (control_target_misaligned)
+            result.exception_cause = EXC_INSTR_ADDR_MISALIGNED;
+        else if (ebreak)
+            result.exception_cause = EXC_BREAKPOINT;
+        else if (ecall)
+            result.exception_cause = EXC_ECALL_MMODE;
         result.branch_mispredict = 1'b0;
         result.recovery_pc       = '0;
 
@@ -90,7 +122,7 @@ module ooo_alu_execution_unit
         branch_taken         = actual_taken;
         branch_target        = actual_target;
 
-        branch_mispredict = branch_resolve_valid &&
+        branch_mispredict = branch_resolve_valid && !result.exception &&
                             ((uop.predicted_taken != actual_taken) ||
                              (actual_taken && uop.predicted_taken &&
                               (uop.predicted_target != actual_target)));
