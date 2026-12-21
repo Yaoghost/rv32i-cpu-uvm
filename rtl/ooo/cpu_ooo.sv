@@ -139,6 +139,7 @@ module cpu_ooo
     logic commit_valid0, commit_valid1;
     ooo_uop_t commit_uop0, commit_uop1;
     logic redirect_recover;
+    cdb_result_t cdb0, cdb1;
 
     logic prf_ready [0:PHYS_REG_COUNT-1];
     word_t prf_data [0:PHYS_REG_COUNT-1];
@@ -227,6 +228,13 @@ module cpu_ooo
         endcase
     endfunction
 
+    function automatic logic phys_ready_now(input phys_reg_t tag);
+        return (tag == '0) ||
+               prf_ready[tag] ||
+               (cdb0.valid && (cdb0.prd == tag)) ||
+               (cdb1.valid && (cdb1.prd == tag));
+    endfunction
+
     // ------------------------------------------------------------------
     // ROB / dispatch resource check
     // ------------------------------------------------------------------
@@ -275,9 +283,9 @@ module cpu_ooo
         renamed_uop0.rob_idx = rob_alloc_idx0;
 
         renamed_uop0.src1_ready =
-            !uses_rs1(raw_uop0.opcode) || prf_ready[prs1_0];
+            !uses_rs1(raw_uop0.opcode) || phys_ready_now(prs1_0);
         renamed_uop0.src2_ready =
-            !uses_rs2(raw_uop0.opcode) || prf_ready[prs2_0];
+            !uses_rs2(raw_uop0.opcode) || phys_ready_now(prs2_0);
 
         renamed_uop1.valid   = dispatch1;
         renamed_uop1.prs1    = prs1_1;
@@ -288,20 +296,18 @@ module cpu_ooo
 
         renamed_uop1.src1_ready =
             !uses_rs1(raw_uop1.opcode) ||
-            (prf_ready[prs1_1] &&
+            (phys_ready_now(prs1_1) &&
              !(rename_write0 && (prs1_1 == alloc_prd0)));
 
         renamed_uop1.src2_ready =
             !uses_rs2(raw_uop1.opcode) ||
-            (prf_ready[prs2_1] &&
+            (phys_ready_now(prs2_1) &&
              !(rename_write0 && (prs2_1 == alloc_prd0)));
     end
 
     // ------------------------------------------------------------------
     // ROB
     // ------------------------------------------------------------------
-    cdb_result_t cdb0, cdb1;
-
     logic rob_head_exception;
     ooo_uop_t rob_exception_uop;
     logic [3:0] rob_exception_cause;
@@ -454,6 +460,7 @@ module cpu_ooo
         .recover_valid        (checkpoint_recover_req),
         .recover_rob_idx      (branch_recover_rob_idx),
         .flush_all            (full_flush),
+        .rob_head             (rob_head),
         .recover_hit          (checkpoint_recover_hit),
         .recover_map          (checkpoint_recover_map),
         .recover_free_mask    (checkpoint_recover_free_mask)
