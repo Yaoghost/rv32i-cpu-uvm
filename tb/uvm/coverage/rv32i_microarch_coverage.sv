@@ -23,6 +23,12 @@ class rv32i_microarch_coverage extends uvm_component;
             bins flush    = {1'b1};
         }
 
+        branch_outcome_cp: coverpoint vif.branch_taken_ex
+            iff (vif.rst_n && vif.branch_valid_ex) {
+            bins not_taken = {1'b0};
+            bins taken     = {1'b1};
+        }
+
         control_kind_cp: coverpoint {vif.take_branch_ex, vif.take_jump_ex}
             iff (vif.rst_n) {
             bins none   = {2'b00};
