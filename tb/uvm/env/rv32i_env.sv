@@ -7,7 +7,8 @@ class rv32i_env extends uvm_env;
     retire_monitor   retire_mon;
     rv32i_ref_model  ref_model;
     rv32i_scoreboard scoreboard;
-    rv32i_coverage   coverage;
+    rv32i_coverage             coverage;
+    rv32i_microarch_coverage   microarch_coverage;
 
     function new(string name = "rv32i_env", uvm_component parent = null);
         super.new(name, parent);
@@ -21,7 +22,8 @@ class rv32i_env extends uvm_env;
         retire_mon = retire_monitor::type_id::create("retire_mon", this);
         ref_model  = rv32i_ref_model::type_id::create("ref_model", this);
         scoreboard = rv32i_scoreboard::type_id::create("scoreboard", this);
-        coverage   = rv32i_coverage::type_id::create("coverage", this);
+        coverage           = rv32i_coverage::type_id::create("coverage", this);
+        microarch_coverage = rv32i_microarch_coverage::type_id::create("microarch_coverage", this);
     endfunction
 
     function void connect_phase(uvm_phase phase);
