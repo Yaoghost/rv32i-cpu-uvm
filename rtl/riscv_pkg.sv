@@ -183,6 +183,7 @@ package riscv_pkg;
         phys_reg_t prd;
         word_t     value;
         logic      exception;
+        logic [3:0] exception_cause;
         logic      branch_mispredict;
         word_t     recovery_pc;
     } cdb_result_t;
