@@ -91,9 +91,11 @@ class rv32i_ooo_microarch_coverage extends uvm_component;
             @(posedge vif.clk);
 
             if (vif.rst_n) begin
-                dispatch_width = vif.dispatch0 + vif.dispatch1;
-                issue_width    = vif.alu_issue0 + vif.alu_issue1 + vif.mem_issue;
-                commit_width   = vif.commit0 + vif.commit1;
+                dispatch_width = {1'b0, vif.dispatch0} + {1'b0, vif.dispatch1};
+                issue_width    = {1'b0, vif.alu_issue0} +
+                                 {1'b0, vif.alu_issue1} +
+                                 {1'b0, vif.mem_issue};
+                commit_width   = {1'b0, vif.commit0} + {1'b0, vif.commit1};
                 ooo_cg.sample();
             end
         end
