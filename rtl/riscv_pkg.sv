@@ -173,6 +173,8 @@ package riscv_pkg;
         logic       jump;
         logic       jalr;
         logic       illegal_instr;
+        logic       predicted_taken;
+        word_t      predicted_target;
     } ooo_uop_t;
 
     typedef struct packed {
