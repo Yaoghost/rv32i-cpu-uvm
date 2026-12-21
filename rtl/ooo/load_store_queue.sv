@@ -18,7 +18,7 @@ module load_store_queue
     input  logic     issue_accept,
 
     input logic     mem_complete_valid,
-    input logic     mem_complete_is_load,
+    input logic     mem_complete_pop,
     input word_t    mem_complete_addr,
     input word_t    mem_complete_wdata,
     input logic [3:0] mem_complete_wstrb,
@@ -32,6 +32,7 @@ module load_store_queue
 
     input logic     recover_valid,
     input rob_idx_t recover_rob_idx,
+    input logic     flush_all,
     input rob_idx_t rob_head,
 
     output logic [$clog2(LSQ_ENTRIES+1)-1:0] occupancy
@@ -98,6 +99,14 @@ module load_store_queue
                 store_data[i] <= '0;
                 store_strb[i] <= '0;
             end
+        end else if (flush_all) begin
+            head  <= '0;
+            tail  <= '0;
+            count <= '0;
+            for (int i = 0; i < LSQ_ENTRIES; i++) begin
+                valid[i]    <= 1'b0;
+                executed[i] <= 1'b0;
+            end
         end else if (recover_valid) begin
             int unsigned survivors;
             survivors = 0;
@@ -139,7 +148,7 @@ module load_store_queue
             end
 
             if (issue_valid && issue_accept && mem_complete_valid) begin
-                if (mem_complete_is_load) begin
+                if (mem_complete_pop) begin
                     pop_head = 1'b1;
                 end else begin
                     executed[head]   <= 1'b1;
