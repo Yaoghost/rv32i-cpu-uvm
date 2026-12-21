@@ -86,7 +86,9 @@ module reorder_buffer
             commit_uop0   = entries[head];
             commit_count  = 2'd1;
 
-            if ((count > 1) && valid[next_head] && done[next_head] && !exception[next_head]) begin
+            if ((count > 1) && valid[next_head] && done[next_head] &&
+                !exception[next_head] &&
+                !(entries[head].mem_write && entries[next_head].mem_write)) begin
                 commit_valid1 = 1'b1;
                 commit_uop1   = entries[next_head];
                 commit_count  = 2'd2;
