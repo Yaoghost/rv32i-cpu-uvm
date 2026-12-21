@@ -21,7 +21,8 @@ module uvm_memory_tb;
 
     imem_if   imem_vif(clk);
     dmem_if   dmem_vif(clk);
-    retire_if retire_vif(clk);
+    retire_if    retire_vif(clk);
+    microarch_if microarch_vif(clk);
 
     cpu_pipeline dut (
         .clk         (clk),
@@ -64,6 +65,16 @@ module uvm_memory_tb;
     assign retire_vif.mem_wdata   = dut.mem_wb_q.mem_wdata;
     assign retire_vif.mem_wstrb   = dut.mem_wb_q.mem_wstrb;
 
+    // Observation-only microarchitectural signals for coverage.
+    assign microarch_vif.rst_n          = rst_n;
+    assign microarch_vif.id_ex_valid    = dut.id_ex_q.valid;
+    assign microarch_vif.load_use_stall = dut.load_use_stall;
+    assign microarch_vif.control_flush  = dut.control_flush;
+    assign microarch_vif.take_branch_ex = dut.take_branch_ex;
+    assign microarch_vif.take_jump_ex   = dut.take_jump_ex;
+    assign microarch_vif.forward_a_ex   = dut.forward_a_ex;
+    assign microarch_vif.forward_b_ex   = dut.forward_b_ex;
+
     initial begin
         uvm_config_db#(virtual imem_if)::set(
             null, "uvm_test_top.env.imem.*", "vif", imem_vif
@@ -75,6 +86,10 @@ module uvm_memory_tb;
 
         uvm_config_db#(virtual retire_if)::set(
             null, "uvm_test_top.env.retire_mon", "vif", retire_vif
+        );
+
+        uvm_config_db#(virtual microarch_if)::set(
+            null, "uvm_test_top.env.microarch_coverage", "vif", microarch_vif
         );
 
         run_test();
