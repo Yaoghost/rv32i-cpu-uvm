@@ -6,6 +6,7 @@ module free_list
 
     input  logic      alloc_req0,
     input  logic      alloc_req1,
+    input  logic      alloc_accept,
     output logic      alloc_gnt0,
     output logic      alloc_gnt1,
     output phys_reg_t alloc_prd0,
@@ -67,7 +68,10 @@ module free_list
         end else if (recover) begin
             free_mask <= recover_free_mask;
         end else begin
-            free_mask <= next_mask;
+            if (alloc_accept)
+                free_mask <= next_mask;
+            else
+                free_mask <= free_mask;
 
             if (free_valid0 && (free_prd0 >= REG_COUNT))
                 free_mask[free_prd0] <= 1'b1;
