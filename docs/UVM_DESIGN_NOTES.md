@@ -241,3 +241,23 @@ The closure sequence covers:
 The memory portion writes a known all-ones value and reloads it with signed and unsigned byte/halfword operations, allowing the scoreboard/reference model to validate both memory semantics and sign/zero extension while the coverage model closes the corresponding bins.
 
 The sequence uses explicit instruction encoder helper functions rather than opaque hexadecimal literals so the relationship between ISA fields and generated machine code remains visible.
+
+
+## Microarchitectural coverage
+
+ISA retirement coverage and pipeline microarchitectural coverage are intentionally separated.
+
+The retirement coverage subscriber samples committed instructions and measures ISA-visible behavior. A separate `rv32i_microarch_coverage` component observes internal pipeline events through a dedicated observation-only virtual interface.
+
+Initial microarchitectural coverage includes:
+- load-use stall asserted/deasserted
+- control flush asserted/deasserted
+- branch taken vs not taken
+- branch-triggered vs jump-triggered flush
+- forwarding source for operand A: register file, EX/MEM, or MEM/WB
+- forwarding source for operand B: register file, EX/MEM, or MEM/WB
+- cross coverage of operand-A and operand-B forwarding selections
+
+Reserved forwarding encoding `2'b11` and simultaneous branch/jump flush classification are illegal bins. The component also reports event counts for load-use stalls and control flushes.
+
+The interface is observation-only and does not drive DUT behavior. This preserves the independence of the architectural reference model and keeps microarchitectural implementation coverage separate from ISA correctness checking.
