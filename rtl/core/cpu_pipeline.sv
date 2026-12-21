@@ -229,6 +229,7 @@ module cpu_pipeline
         .id_ex_rs1        (id_ex_q.rs1),
         .id_ex_rs2        (id_ex_q.rs2),
         .ex_mem_reg_write (ex_mem_q.valid && ex_mem_q.reg_write),
+        .ex_mem_mem_read  (ex_mem_q.mem_read),
         .ex_mem_rd        (ex_mem_q.rd),
         .mem_wb_reg_write (mem_wb_q.valid && mem_wb_q.reg_write),
         .mem_wb_rd        (mem_wb_q.rd),
