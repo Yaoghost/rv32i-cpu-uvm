@@ -24,6 +24,7 @@ module ooo_alu_execution_unit
     logic  ecall;
     logic  ebreak;
     logic  control_target_misaligned;
+    logic  unsupported_system;
 
     always_comb begin
         case (uop.op_a_sel)
@@ -90,18 +91,26 @@ module ooo_alu_execution_unit
                                     actual_taken &&
                                     (actual_target[1:0] != 2'b00);
 
+        unsupported_system =
+            valid &&
+            (uop.opcode == OPCODE_SYSTEM) &&
+            !uop.illegal_instr &&
+            !ecall &&
+            !ebreak;
+
         result                   = '0;
         result.valid             = valid;
         result.rob_idx           = uop.rob_idx;
         result.prd               = uop.prd;
         result.exception         = valid &&
                                    (uop.illegal_instr ||
+                                    unsupported_system ||
                                     ecall ||
                                     ebreak ||
                                     control_target_misaligned);
         result.exception_cause   = '0;
 
-        if (valid && uop.illegal_instr)
+        if (valid && (uop.illegal_instr || unsupported_system))
             result.exception_cause = EXC_ILLEGAL_INSTR;
         else if (control_target_misaligned)
             result.exception_cause = EXC_INSTR_ADDR_MISALIGNED;
