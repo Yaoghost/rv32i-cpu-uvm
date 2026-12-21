@@ -261,3 +261,153 @@ Initial microarchitectural coverage includes:
 Reserved forwarding encoding `2'b11` and simultaneous branch/jump flush classification are illegal bins. The component also reports event counts for load-use stalls and control flushes.
 
 The interface is observation-only and does not drive DUT behavior. This preserves the independence of the architectural reference model and keeps microarchitectural implementation coverage separate from ISA correctness checking.
+
+
+## Out-of-order verification architecture
+
+The out-of-order core intentionally reuses the architectural verification model rather than creating a second predictor that mirrors the ROB, RAT, PRF, issue queue, or scheduler.
+
+The verification boundary remains architectural retirement.
+
+The OoO DUT may:
+- fetch speculatively
+- rename architectural registers
+- issue independent uops out of program order
+- complete results out of order
+- execute wrong-path instructions internally
+
+None of those events are considered architectural until the ROB commits them.
+
+The dual-retirement monitor therefore serializes same-cycle retirement in architectural order:
+
+```text
+retire lane 0 -> retire lane 1
+```
+
+Both events are converted into the existing `retire_item` transaction and sent through the same reference-model and scoreboard flow used by the in-order core.
+
+This is a major verification advantage: the checker does not need to know *when* an instruction executed. It only needs to know whether the sequence of committed architectural effects is correct.
+
+### Independent program stream
+
+The dual-port IMEM driver still publishes program-load transactions from the stimulus side to the reference model.
+
+The model therefore independently owns:
+- `program_image`
+- `expected_pc`
+- architectural registers
+- architectural memory
+
+A wrong-path instruction that incorrectly commits causes a PC/instruction mismatch immediately even if its internal speculative execution looked otherwise valid.
+
+### Why the scoreboard does not model OoO timing
+
+The DUT contains:
+- speculative RAT
+- committed RAT
+- free list
+- physical register file
+- issue queue
+- ROB
+- LSQ
+- CDBs
+- branch predictor
+- checkpoint/recovery state
+
+The reference model contains none of those structures.
+
+That is deliberate. Re-implementing the same microarchitecture in the predictor would create common-mode bugs: the DUT and checker could make the same mistake.
+
+Instead, the model behaves like an ISA interpreter and predicts only architectural state.
+
+### OoO microarchitectural coverage
+
+Architectural retirement coverage answers:
+
+> Which ISA-visible behaviors committed?
+
+OoO microarchitectural coverage separately answers:
+
+> Which internal scheduling/speculation mechanisms were exercised?
+
+Coverage includes:
+- 0/1/2-wide dispatch
+- 0/1/2-wide issue
+- 0/1/2-wide commit
+- ROB occupancy bands
+- issue-queue occupancy bands
+- LSQ occupancy bands
+- physical-register free-list pressure
+- correct branch prediction
+- branch misprediction
+- branch recovery
+- dispatch/issue/commit width combinations
+
+A three-wide issue event is an illegal coverage bin because this backend has two CDB completion slots.
+
+### OoO assertions
+
+The bound assertion layer checks invariants that are difficult to express through architectural retirement alone.
+
+Examples include:
+- lane-1 dispatch requires lane 0
+- lane-1 retirement requires lane 0
+- dual retirement uses consecutive ROB positions
+- one-store-per-cycle commit bandwidth
+- no architectural write to x0
+- recovery requests require a valid branch checkpoint
+- simultaneous CDB results cannot target the same nonzero physical register
+- ROB and free-list occupancies stay within configured capacities
+- an architectural store retirement has a matching LSQ side effect
+- precise traps redirect to the trap vector
+
+These assertions complement the scoreboard rather than replace it.
+
+### OoO stress regression
+
+The dedicated OoO stress sequence intentionally combines several dependency classes:
+
+- RAW dependencies for wakeup/select
+- WAW dependencies to exercise register renaming
+- older-read / younger-write patterns that would be WAR hazards without renaming
+- independent arithmetic to permit out-of-order issue
+- store followed by load
+- load-dependent arithmetic
+- cold taken branch misprediction
+- JAL recovery
+- JALR recovery
+- deliberate wrong-path register writes
+
+The architectural scoreboard should observe only the correct in-order committed stream.
+
+### Precise exception test
+
+Precise exceptions are tested separately from the normal retirement scoreboard because a faulting instruction is specifically required **not to retire**.
+
+The `cpu_ooo_trap_tb` smoke test places:
+1. an older legal instruction
+2. an unsupported SYSTEM instruction
+3. a younger register-writing instruction
+
+The expected behavior is:
+- the older instruction may retire
+- the faulting instruction never retires
+- the younger instruction never retires
+- the ROB reports an illegal-instruction trap at the fault PC
+- the frontend redirects to `0x00000100`
+
+This validates the architectural property that a precise exception occurs between the older committed prefix and all younger speculative work.
+
+## Final validation policy
+
+Repository status distinguishes **implementation complete** from **simulation verified**.
+
+The full source roadmap is implemented. Earlier milestones have observed Xcelium PASS results. The integrated OoO core and latest regression/coverage/assertion work remain validation-pending until the complete Xcelium flow is executed.
+
+The final validation command is:
+
+```bash
+make full-regression
+```
+
+No OoO PASS or coverage percentage should be claimed on a resume or README until those results have actually been observed.
