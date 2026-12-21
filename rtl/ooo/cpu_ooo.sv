@@ -134,6 +134,12 @@ module cpu_ooo
 
     ooo_uop_t renamed_uop0, renamed_uop1;
 
+    // Declared here because rename/free-list logic consumes retirement and
+    // recovery state before the ROB/recovery instances appear textually.
+    logic commit_valid0, commit_valid1;
+    ooo_uop_t commit_uop0, commit_uop1;
+    logic redirect_recover;
+
     logic prf_ready [0:PHYS_REG_COUNT-1];
     word_t prf_data [0:PHYS_REG_COUNT-1];
 
@@ -295,9 +301,6 @@ module cpu_ooo
     // ROB
     // ------------------------------------------------------------------
     cdb_result_t cdb0, cdb1;
-
-    logic commit_valid0, commit_valid1;
-    ooo_uop_t commit_uop0, commit_uop1;
 
     logic rob_head_exception;
     ooo_uop_t rob_exception_uop;
@@ -724,7 +727,6 @@ module cpu_ooo
     // ------------------------------------------------------------------
     // Precise recovery: branch checkpoint vs committed map on exception
     // ------------------------------------------------------------------
-    logic redirect_recover;
     logic [PHYS_REG_COUNT-1:0] committed_free_mask;
 
     always_comb begin
