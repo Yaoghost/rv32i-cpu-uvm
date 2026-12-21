@@ -139,6 +139,22 @@ module reorder_buffer
                 end
             end
 
+            // The branch causing recovery completes in this same cycle.
+            // Preserve any completion that belongs to the surviving prefix.
+            if (wb0.valid && valid[wb0.rob_idx] &&
+                (rob_distance(head, wb0.rob_idx) < keep_count)) begin
+                done[wb0.rob_idx]            <= 1'b1;
+                exception[wb0.rob_idx]       <= wb0.exception;
+                exception_cause[wb0.rob_idx] <= wb0.exception_cause;
+            end
+
+            if (wb1.valid && valid[wb1.rob_idx] &&
+                (rob_distance(head, wb1.rob_idx) < keep_count)) begin
+                done[wb1.rob_idx]            <= 1'b1;
+                exception[wb1.rob_idx]       <= wb1.exception;
+                exception_cause[wb1.rob_idx] <= wb1.exception_cause;
+            end
+
             tail  <= rob_idx_t'(recover_rob_idx + 1'b1);
             count <= keep_count[$clog2(ROB_ENTRIES+1)-1:0];
         end else begin
