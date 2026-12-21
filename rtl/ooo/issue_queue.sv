@@ -25,6 +25,7 @@ module issue_queue
 
     input logic     recover_valid,
     input rob_idx_t recover_rob_idx,
+    input logic     flush_all,
 
     output logic [$clog2(ISSUE_ENTRIES+1)-1:0] occupancy
 );
@@ -139,7 +140,11 @@ module issue_queue
                 entries[i] <= '0;
             end
         end else begin
-            if (recover_valid) begin
+            if (flush_all) begin
+                count <= '0;
+                for (int i = 0; i < ISSUE_ENTRIES; i++)
+                    valid[i] <= 1'b0;
+            end else if (recover_valid) begin
                 int unsigned survivors;
                 survivors = 0;
 
