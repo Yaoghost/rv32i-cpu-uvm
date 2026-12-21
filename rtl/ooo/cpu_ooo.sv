@@ -764,17 +764,12 @@ module cpu_ooo
         if (trap_valid) begin
             recover_free_mask_sel = committed_free_mask;
         end else begin
-            recover_free_mask_sel = checkpoint_recover_free_mask;
-
-            // Physical registers reclaimed by older commits after the branch
-            // checkpoint remain safe to free after recovery.
-            if (commit_valid0 && commit_uop0.reg_write &&
-                (commit_uop0.old_prd >= REG_COUNT))
-                recover_free_mask_sel[commit_uop0.old_prd] = 1'b1;
-
-            if (commit_valid1 && commit_uop1.reg_write &&
-                (commit_uop1.old_prd >= REG_COUNT))
-                recover_free_mask_sel[commit_uop1.old_prd] = 1'b1;
+            // The checkpoint restores all registers that were free at branch
+            // dispatch. OR in the current free mask so registers reclaimed by
+            // older commits since that checkpoint remain free after recovery.
+            // Younger allocations cannot have committed before the branch.
+            recover_free_mask_sel =
+                checkpoint_recover_free_mask | free_mask_state;
         end
     end
 
