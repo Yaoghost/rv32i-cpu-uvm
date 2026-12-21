@@ -274,6 +274,7 @@ uvm-test:
 		tb/uvm/interfaces/imem_if.sv \
 		tb/uvm/interfaces/dmem_if.sv \
 		tb/uvm/interfaces/retire_if.sv \
+		tb/uvm/interfaces/microarch_if.sv \
 		tb/uvm/rv32i_uvm_pkg.sv \
 		tb/uvm/top/uvm_memory_tb.sv \
 		-top uvm_memory_tb
