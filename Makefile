@@ -1,4 +1,4 @@
-.PHONY: alu regfile imm decoder control cpu rv32i-regression misaligned trap system control-flow pipeline-regs pipeline pipeline-hazards pipeline-control pipeline-assertions uvm-imem uvm-test uvm-memory uvm-arithmetic uvm-forwarding uvm-branch uvm-jump uvm-random-alu uvm-coverage-closure uvm-microarch-closure uvm-regression clean
+.PHONY: alu regfile imm decoder control cpu rv32i-regression misaligned trap system control-flow pipeline-regs pipeline pipeline-hazards pipeline-control pipeline-assertions uvm-imem uvm-test uvm-memory uvm-arithmetic uvm-forwarding uvm-branch uvm-jump uvm-random-alu uvm-coverage-closure uvm-microarch-closure uvm-regression ooo-uvm-test ooo-uvm ooo-regression clean
 
 alu:
 	xrun -sv rtl/riscv_pkg.sv rtl/core/alu.sv tb/unit/alu_tb.sv
@@ -320,3 +320,72 @@ uvm-regression:
 	$(MAKE) uvm-coverage-closure
 	$(MAKE) clean
 	$(MAKE) uvm-microarch-closure
+
+
+ooo-uvm-test:
+	@if [ -z "$(TEST)" ]; then echo "Usage: make ooo-uvm-test TEST=<uvm_test_class>"; exit 2; fi
+	xrun -uvm -sv \
+		+UVM_TESTNAME=$(TEST) \
+		+incdir+tb/uvm/imem \
+		+incdir+tb/uvm/ooo_imem \
+		+incdir+tb/uvm/dmem \
+		+incdir+tb/uvm/retire \
+		+incdir+tb/uvm/ooo_retire \
+		+incdir+tb/uvm/refmodel \
+		+incdir+tb/uvm/scoreboard \
+		+incdir+tb/uvm/coverage \
+		+incdir+tb/uvm/env \
+		+incdir+tb/uvm/sequences \
+		+incdir+tb/uvm/tests \
+		rtl/riscv_pkg.sv \
+		rtl/core/decoder.sv \
+		rtl/core/control_unit.sv \
+		rtl/core/immediate_gen.sv \
+		rtl/core/load_store_unit.sv \
+		rtl/ooo/branch_predictor.sv \
+		rtl/ooo/superscalar_frontend.sv \
+		rtl/ooo/ooo_decode_lane.sv \
+		rtl/ooo/physical_register_file.sv \
+		rtl/ooo/free_list.sv \
+		rtl/ooo/rename_table.sv \
+		rtl/ooo/rename_checkpoint_buffer.sv \
+		rtl/ooo/reorder_buffer.sv \
+		rtl/ooo/issue_queue.sv \
+		rtl/ooo/load_store_queue.sv \
+		rtl/ooo/ooo_alu_execution_unit.sv \
+		rtl/ooo/ooo_memory_execution_unit.sv \
+		rtl/ooo/cpu_ooo.sv \
+		tb/assertions/ooo_assertions.sv \
+		tb/uvm/interfaces/imem_if.sv \
+		tb/uvm/interfaces/dmem_if.sv \
+		tb/uvm/interfaces/retire_if.sv \
+		tb/uvm/interfaces/microarch_if.sv \
+		tb/uvm/interfaces/ooo_imem_if.sv \
+		tb/uvm/interfaces/ooo_retire_if.sv \
+		tb/uvm/interfaces/ooo_microarch_if.sv \
+		tb/uvm/rv32i_uvm_pkg.sv \
+		tb/uvm/top/uvm_ooo_tb.sv \
+		-top uvm_ooo_tb
+
+ooo-uvm:
+	$(MAKE) ooo-uvm-test TEST=rv32i_ooo_stress_test
+
+ooo-regression:
+	$(MAKE) clean
+	$(MAKE) ooo-uvm-test TEST=rv32i_ooo_arithmetic_test
+	$(MAKE) clean
+	$(MAKE) ooo-uvm-test TEST=rv32i_ooo_memory_test
+	$(MAKE) clean
+	$(MAKE) ooo-uvm-test TEST=rv32i_ooo_forwarding_test
+	$(MAKE) clean
+	$(MAKE) ooo-uvm-test TEST=rv32i_ooo_branch_test
+	$(MAKE) clean
+	$(MAKE) ooo-uvm-test TEST=rv32i_ooo_jump_test
+	$(MAKE) clean
+	$(MAKE) ooo-uvm-test TEST=rv32i_ooo_random_alu_test
+	$(MAKE) clean
+	$(MAKE) ooo-uvm-test TEST=rv32i_ooo_coverage_closure_test
+	$(MAKE) clean
+	$(MAKE) ooo-uvm-test TEST=rv32i_ooo_microarch_closure_test
+	$(MAKE) clean
+	$(MAKE) ooo-uvm-test TEST=rv32i_ooo_stress_test
