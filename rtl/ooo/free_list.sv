@@ -19,7 +19,8 @@ module free_list
     input  logic      recover,
     input  logic [PHYS_REG_COUNT-1:0] recover_free_mask,
 
-    output logic [$clog2(PHYS_REG_COUNT+1)-1:0] free_count
+    output logic [$clog2(PHYS_REG_COUNT+1)-1:0] free_count,
+    output logic [PHYS_REG_COUNT-1:0] free_mask_state
 );
 
     logic [PHYS_REG_COUNT-1:0] free_mask;
@@ -52,6 +53,7 @@ module free_list
             end
         end
 
+        free_mask_state = free_mask;
         free_count = '0;
         for (int i = 0; i < PHYS_REG_COUNT; i++)
             free_count = free_count + free_mask[i];
