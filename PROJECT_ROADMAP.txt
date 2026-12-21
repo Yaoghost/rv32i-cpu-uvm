@@ -2,7 +2,7 @@
 [2] Register File               DONE (Xcelium PASS)
 [3] Immediate Generator         DONE (Xcelium PASS)
 [4] Decoder                     DONE (Xcelium PASS)
-[5] Control Unit                DONE (Xcelium PASS; TB has unconnected-output warnings to clean up)
+[5] Control Unit                DONE (Xcelium PASS; TB warning cleanup remains)
 [6] Branch Unit                 DONE (Xcelium PASS)
 [7] PC / Next-PC Logic          DONE (Xcelium PASS)
 [8] Load / Store Unit           DONE (Xcelium PASS)
@@ -13,24 +13,27 @@
 [10c] FENCE / ECALL / EBREAK    DONE (Xcelium PASS)
 [10d] Control-Flow Alignment    DONE (Xcelium PASS)
 [11] Pipeline Registers         DONE (Xcelium PASS)
-[12] 5-Stage In-Order CPU       BASIC DATAPATH DONE (Xcelium PASS)
-[13] Forwarding                 DONE (Xcelium PASS)
+[12] 5-Stage In-Order CPU       DONE (Xcelium PASS)
+[13] Forwarding                 DONE (Xcelium PASS; EX/MEM load forwarding explicitly gated)
 [14] Hazard Detection           DONE (Xcelium PASS)
 [15] Flush Logic                DONE (Xcelium PASS)
-[16] Assertions                 IMPLEMENTED (awaiting Xcelium test)
-[17] UVM Agents                 DONE (IMEM + DMEM agents + retire monitor; Xcelium memory smoke PASS)
-[18] Reference Model            IN PROGRESS (independent program image + expected-PC/control-flow prediction implemented; awaiting Xcelium validation)
-[19] Scoreboard                 DONE (Xcelium memory smoke PASS: 13 retire comparisons, 0 mismatches)
-[20] Coverage / Regression      IN PROGRESS (ISA retirement coverage + microarchitectural coverage for forwarding, load-use stalls, branch outcomes, and flushes; directed/random regression implemented; latest additions not yet shown in Xcelium)
-[21] Branch Prediction          TODO
-[22] Superscalar Frontend       TODO
-[23] Register Renaming          TODO
-[24] Physical Register File     TODO
-[25] Free List                  TODO
-[26] Dispatch                   TODO
-[27] Issue Queue                TODO
-[28] Reorder Buffer             TODO
-[29] Load / Store Queue         TODO
-[30] OoO Execution              TODO
-[31] In-Order Commit            TODO
-[32] Speculation Recovery       TODO
+[16] Assertions                 IMPLEMENTED (pipeline + OoO SVA; full assertion regression pending)
+[17] UVM Agents                 DONE (in-order IMEM/DMEM/retire + OoO dual-IMEM/dual-retire)
+[18] Reference Model            IMPLEMENTED (independent program image, architectural state, expected PC/control flow; full regression pending)
+[19] Scoreboard                 DONE (earlier Xcelium memory smoke: 13/13 retire matches, 0 mismatches)
+[20] Coverage / Regression      IMPLEMENTED (ISA + in-order microarch + OoO width/occupancy/recovery coverage; directed/random closure flows pending full Xcelium run)
+[21] Branch Prediction          IMPLEMENTED (64-entry BTB/BHT, 2-bit counters; Xcelium validation pending)
+[22] Superscalar Frontend       IMPLEMENTED (2-wide fetch with predicted redirects; Xcelium validation pending)
+[23] Register Renaming          IMPLEMENTED (2-wide speculative RAT + committed map + checkpoints; Xcelium validation pending)
+[24] Physical Register File     IMPLEMENTED (64-entry PRF, readiness tracking, dual CDB writeback; Xcelium validation pending)
+[25] Free List                  IMPLEMENTED (2-way allocation/free + recovery masks; Xcelium validation pending)
+[26] Dispatch                   IMPLEMENTED (2-wide resource-aware dispatch with IQ/LSQ compaction; Xcelium validation pending)
+[27] Issue Queue                IMPLEMENTED (16-entry oldest-ready wakeup/select, 2-way issue; Xcelium validation pending)
+[28] Reorder Buffer             IMPLEMENTED (16-entry dual allocate/complete, 2-wide in-order commit, precise exceptions; Xcelium validation pending)
+[29] Load / Store Queue         IMPLEMENTED (16-entry conservative ordered memory execution, store-at-commit; Xcelium validation pending)
+[30] OoO Execution              IMPLEMENTED (dual ALU/control execution + memory execution + 2-slot CDB; Xcelium validation pending)
+[31] In-Order Commit            IMPLEMENTED (up to 2-wide retirement, single-store commit bandwidth; Xcelium validation pending)
+[32] Speculation Recovery       IMPLEMENTED (branch RAT/free-list checkpoints, younger-state squash, precise trap recovery; Xcelium validation pending)
+
+SOURCE IMPLEMENTATION STATUS: COMPLETE
+FINAL VALIDATION GATE: run full in-order and OoO Xcelium regressions and close any simulator/coverage issues before marking the project VERIFIED COMPLETE.
