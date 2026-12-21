@@ -1,132 +1,385 @@
 # RV32I RISC-V CPU + UVM Verification
 
-A SystemVerilog implementation of an RV32I RISC-V processor with a verification environment that will grow from directed unit tests into a full UVM-based flow.
+SystemVerilog implementation and verification of an RV32I processor developed through three microarchitectural stages:
 
-## Project goal
+1. single-cycle RV32I core
+2. classic 5-stage in-order pipeline
+3. 2-wide speculative out-of-order core
 
-The project is intentionally staged from a simple architectural implementation toward a high-performance out-of-order CPU:
+The project is designed as both a CPU-microarchitecture implementation and a design-verification portfolio project. Verification uses Cadence Xcelium/UVM, an independent architectural reference model, retirement-level scoreboarding, SystemVerilog Assertions, directed regression, constrained-random stimulus, and functional coverage.
 
-1. Complete a working single-cycle RV32I core
-2. Convert the design into a classic 5-stage in-order pipeline
-3. Add forwarding, hazard handling, branch flushing, and assertions
-4. Build a UVM verification environment with agents, sequences, an architectural reference model, a scoreboard, functional coverage, and regressions
-5. Extend the microarchitecture toward a superscalar out-of-order design
+## Implemented CPU architectures
 
-The long-term OoO architecture target includes:
-- Register renaming
-- Physical register file
-- Free list
-- Dispatch
-- Issue queue / reservation stations
-- Reorder buffer (ROB)
-- Multiple execution units
-- Load/store queue
-- In-order retirement / commit
-- Branch prediction and speculative execution
-- Recovery on branch misprediction
+### Single-cycle RV32I
 
-## Current status
+Implements the RV32I integer datapath including:
 
-Implemented RTL:
-- Common RISC-V package and type definitions
-- ALU
-- Register file
-- Immediate generator
-- Instruction field decoder
-- Main control unit
-- Branch comparison unit
-- Program counter register
-- Next-PC selection logic
-- Load/store unit
-- Trap / exception control with `mepc`, `mcause`, and fixed trap vector
-- Pipeline stage payload types and IF/ID, ID/EX, EX/MEM, MEM/WB registers
-- Basic five-stage in-order datapath
-- EX-stage forwarding from EX/MEM and MEM/WB
-- One-cycle load-use hazard detection using PC/IF-ID hold plus ID/EX bubble insertion
-- EX-stage branch/jump resolution with PC redirect and IF/ID + ID/EX wrong-path flushing
+- register-register and immediate ALU operations
+- byte/halfword/word loads and stores
+- signed and unsigned loads
+- all six conditional branch types
+- LUI / AUIPC
+- JAL / JALR
+- misalignment detection
+- FENCE
+- ECALL / EBREAK
+- architectural trap handling
 
-Implemented unit-level testbenches:
-- ALU
-- Register file
-- Immediate generator
-- Decoder
-- Control unit
+The single-cycle regression has observed Xcelium PASS results across the main RV32I integer instruction groups.
 
-Current milestone:
-- Single-cycle CPU integration complete and verified in Xcelium
-- End-to-end single-cycle smoke test PASS (`ADDI`, `ADD`, `SW`, `LW`, taken `BEQ`)
-- RV32I integer execution regression PASS across register-register ALU, immediate ALU, loads, stores, all six conditional branches, `LUI`, `AUIPC`, `JAL`, and `JALR`
-- Immediate generator, decoder, control unit, branch unit, PC/next-PC logic, LSU, misalignment handling, traps, FENCE/ECALL/EBREAK, and control-flow alignment verified in Xcelium
-- Pipeline registers and the basic five-stage in-order datapath verified in Xcelium
-- EX/MEM + MEM/WB forwarding, store-data forwarding, and one-cycle load-use hazard handling verified in Xcelium
-- Branch/jump control-hazard flush logic verified in Xcelium
-- Pipeline assertions implemented for load-use stall behavior, control flushing, and memory-interface mutual exclusion
-- Next milestone: run assertion regression, then begin UVM agents
+### 5-stage in-order pipeline
 
-## Architecture progression
+Pipeline stages:
 
-Single-Cycle RV32I
--> 5-Stage In-Order Pipeline
--> Forwarding / Hazards / Branch Handling
--> UVM Verification
--> Superscalar / Out-of-Order RV32I
+```text
+IF -> ID -> EX -> MEM -> WB
+```
 
-## Simulation
+Implemented mechanisms include:
 
-Xcelium targets are included in the Makefile for environments with Cadence tools available.
+- IF/ID, ID/EX, EX/MEM, and MEM/WB pipeline registers
+- EX/MEM and MEM/WB forwarding
+- store-data forwarding
+- explicit prevention of forwarding a load address as load data
+- load-use hazard detection
+- frontend stall and ID/EX bubble insertion
+- EX-stage branch/jump resolution
+- wrong-path flush
+- retirement-level architectural observation
+- pipeline SVA
+- ISA and microarchitectural functional coverage
 
-`make alu`
+## 2-wide out-of-order core
 
-`make regfile`
+The OoO implementation is a speculative superscalar RV32I backend with:
 
+- 2-wide instruction fetch
+- 64-entry branch predictor / BTB with 2-bit saturating counters
+- 2-wide decode and rename
+- speculative rename table
+- committed rename table
+- 64-entry physical register file
+- readiness tracking
+- physical-register free list
+- branch rename/free-list checkpoints
+- 16-entry reorder buffer
+- 16-entry issue queue
+- oldest-ready wakeup/select
+- 2 ALU/control execution lanes
+- 2 completion/CDB slots
+- 16-entry load/store queue
+- conservative in-order memory scheduling
+- store-at-commit memory semantics
+- up to 2-wide in-order retirement
+- precise exceptions
+- branch-misprediction recovery
+- precise trap recovery
 
-## Verification status
+Detailed architecture documentation is in:
 
-The current single-cycle core has passed an Xcelium directed regression covering the main RV32I integer execution datapath.
+`docs/OOO_ARCHITECTURE.md`
 
-Verified instruction groups:
-- R-type integer ALU operations
-- I-type integer ALU operations
-- LB, LH, LW, LBU, LHU
-- SB, SH, SW
-- BEQ, BNE, BLT, BGE, BLTU, BGEU
-- LUI and AUIPC
-- JAL and JALR
+### OoO datapath
 
-Verified single-cycle completeness work:
-- Misaligned load/store detection and side-effect suppression verified in Xcelium
-- Architectural trap redirection/cause capture verified in Xcelium (`mepc`, `mcause`, side-effect suppression, redirect to `0x100`)
-- FENCE handling verified as an in-order no-op in the current core
-- ECALL / EBREAK trap behavior verified in Xcelium
-- Control-flow target alignment and JALR legality verified in Xcelium
+```text
+           2-wide Fetch + Branch Prediction
+                         |
+                     Decode x2
+                         |
+                 Register Rename
+                  RAT + Free List
+                         |
+                  ROB Allocation
+                         |
+               +---------+---------+
+               |                   |
+          Issue Queue              LSQ
+               |                   |
+        ALU/Control x2          Memory EX
+               |                   |
+               +-------- CDB -------+
+                         |
+              Physical Register File
+                         |
+                  ROB Completion
+                         |
+                In-Order Commit x2
+                         |
+                Architectural State
+```
 
+Instructions can complete out of order, but architectural state changes only through ROB-ordered retirement.
 
-Final single-cycle audit additions:
-- JALR requires funct3 = 000
-- Taken branch/JAL/JALR targets are checked for 4-byte instruction alignment in RV32I
-- Misaligned control-flow targets raise instruction-address-misaligned exception cause 0
+## Register renaming and speculation
 
+The core removes WAR/WAW name dependencies by mapping architectural registers to physical registers.
 
-## Verification notes
+Each destination allocation records:
 
-- The control-unit test passes, but Xcelium currently reports two unconnected output-port warnings for `mem_read` and `branch_op` in `control_unit_tb.sv`. This is a testbench cleanup item, not an RTL failure.
+- new physical destination
+- previous physical mapping
+- ROB index
 
+RAW dependencies are represented by physical source tags. CDB broadcasts wake waiting operands in the issue queue and LSQ.
+
+The core keeps both:
+
+- a speculative RAT
+- a committed RAT
+
+Branch checkpoints preserve the speculative RAT and free-list state. On branch misprediction, all younger ROB/IQ/LSQ work is discarded and rename/free-list state is restored from the branch checkpoint.
+
+The checkpoint design supports two control instructions entering in one dispatch bundle. A lane-0 checkpoint represents state immediately after lane 0; a lane-1 checkpoint represents state after both lanes.
+
+## Memory ordering
+
+The current LSQ intentionally uses conservative memory scheduling.
+
+Loads and stores execute in program order inside the LSQ while non-memory instructions may execute out of order around them.
+
+Stores do not modify architectural memory when they execute. They buffer address/data/strobes and update memory only when the matching ROB entry commits.
+
+This guarantees wrong-path stores cannot modify memory.
+
+## Precise exceptions
+
+Execution units report exceptions to the ROB rather than redirecting immediately.
+
+Implemented precise causes include:
+
+- illegal instruction
+- instruction-address misalignment
+- load-address misalignment
+- store-address misalignment
+- ECALL
+- EBREAK
+
+When a fault reaches the completed ROB head:
+
+- the faulting instruction does not retire
+- all younger speculative state is flushed
+- speculative RAT is restored from the committed RAT
+- the free list is reconstructed from committed mappings
+- frontend redirects to `0x00000100`
+
+## UVM verification architecture
+
+The in-order and OoO cores share the same architectural checking strategy.
+
+### In-order environment
+
+```text
+rv32i_env
+├── IMEM agent
+├── DMEM agent
+├── retire monitor
+├── independent reference model
+├── scoreboard
+├── ISA coverage
+└── pipeline microarchitectural coverage
+```
+
+### OoO environment
+
+```text
+rv32i_ooo_env
+├── dual-port IMEM agent
+├── DMEM agent
+├── dual-retirement monitor
+├── independent reference model
+├── scoreboard
+├── ISA retirement coverage
+└── OoO microarchitectural coverage
+```
+
+The OoO retirement monitor serializes same-cycle retirement as lane 0 then lane 1. The reference model therefore sees the architectural instruction stream in order even though DUT execution can occur out of order.
+
+The reference model owns its own:
+
+- program image
+- expected PC
+- architectural register state
+- byte-addressed data memory
+
+It does **not** reproduce the DUT's RAT, PRF, ROB, IQ, LSQ, predictor, or execution timing.
+
+This makes the checker architecturally independent from the implementation it verifies.
+
+## Scoreboard
+
+The scoreboard compares expected and actual retirement events in order.
+
+Compared architectural state includes:
+
+- retired PC
+- retired instruction
+- register-write enable
+- architectural destination register
+- writeback value
+- store enable
+- store address
+- store data
+- byte strobes
+
+An earlier Xcelium UVM memory smoke test produced 13/13 retirement matches with zero mismatches and zero UVM errors.
+
+## Functional coverage
+
+### ISA retirement coverage
+
+Coverage sampled only at architectural retirement includes:
+
+- major RV32I opcode classes
+- all integer ALU operations
+- immediate ALU classes
+- LB/LH/LW/LBU/LHU
+- SB/SH/SW
+- all six branch types
+- architectural register usage
+- register and memory side effects
+
+### In-order microarchitectural coverage
+
+Includes:
+
+- load-use stalls
+- control flushes
+- branch taken/not-taken
+- branch vs jump flush
+- EX/MEM forwarding
+- MEM/WB forwarding
+- operand-A/B forwarding combinations
+
+### OoO microarchitectural coverage
+
+Includes:
+
+- dispatch width
+- issue width
+- commit width
+- ROB occupancy
+- issue-queue occupancy
+- LSQ occupancy
+- free-list pressure
+- correct predictions
+- branch mispredictions
+- recovery events
+- dispatch/issue/commit width cross coverage
+
+Three-wide issue is explicitly illegal because the backend has two CDB slots.
 
 ## Assertions
 
-Pipeline SVA checks are kept in `tb/assertions/pipeline_assertions.sv` and bound onto `cpu_pipeline`. The current checks verify frontend hold + ID/EX bubble insertion on load-use stalls, wrong-path clearing after taken control transfers, and that the simple data-memory interface never asserts read and write together.
+Pipeline SVA checks include:
 
+- frontend hold on load-use hazard
+- bubble insertion
+- wrong-path flush
+- no simultaneous memory read/write
 
-## UVM environment
+OoO SVA checks include:
 
-The UVM environment now contains active IMEM and DMEM agents plus a passive retire monitor. The IMEM agent supplies an address-indexed program image and monitors fetches. The DMEM agent models byte-addressed state, applies DUT write strobes on stores, returns zero-wait-state read data on loads, and publishes observed memory transactions through an analysis port. Agents are responsible for protocol stimulus/response and observation; architectural correctness checking is intentionally deferred to the reference model and scoreboard.
+- valid dispatch/commit lane ordering
+- consecutive dual retirement
+- one-store retirement bandwidth
+- x0 protection
+- valid branch checkpoint on recovery
+- unique simultaneous CDB destinations
+- ROB/free-list capacity invariants
+- committed store has matching LSQ side effect
+- precise trap redirect
 
+## Directed and random tests
 
-### UVM design rationale
+The regression suite includes:
 
-The CPU-level UVM environment is organized around external transaction boundaries rather than internal RTL blocks. IMEM and DMEM are modeled as agents because they are independently driven/monitored interfaces. Internal blocks such as the ALU, decoder, forwarding logic, and pipeline registers remain implementation details at this verification level. Detailed design reasoning is captured in `docs/UVM_DESIGN_NOTES.md`.
+- memory smoke
+- arithmetic
+- forwarding dependencies
+- all branch types
+- JAL/JALR
+- constrained-random ALU programs
+- deterministic ISA coverage closure
+- pipeline microarchitecture closure
+- OoO WAW/WAR/RAW stress
+- store/load ordering
+- branch misprediction recovery
+- JAL/JALR recovery
+- precise OoO trap smoke
 
+## Xcelium commands
 
-### Retirement observation
+Run the in-order UVM regression:
 
-A passive retire monitor observes the instruction that reaches WB and publishes one architectural transaction containing PC, instruction, register-write information, and store side-effect information. Retirement is modeled as a standalone monitor rather than an agent because it is observation-only and has no driver or sequencer responsibility.
+```bash
+make uvm-regression
+```
+
+Run the dedicated OoO stress test:
+
+```bash
+make ooo-uvm
+```
+
+Run the OoO precise-trap test:
+
+```bash
+make ooo-trap
+```
+
+Run the full OoO UVM regression:
+
+```bash
+make ooo-regression
+```
+
+Run the complete project validation flow:
+
+```bash
+make full-regression
+```
+
+Run an individual OoO UVM test:
+
+```bash
+make ooo-uvm-test TEST=rv32i_ooo_branch_test
+```
+
+## Validation status
+
+The RTL/UVM/SVA/coverage source implementation for the complete roadmap is present in the repository.
+
+Earlier single-cycle and in-order milestones have observed Xcelium PASS results recorded in `PROJECT_ROADMAP.txt`.
+
+The newly integrated OoO core and the latest coverage/assertion additions are currently **implementation complete but awaiting the full Xcelium validation run**. They should not be described as simulation-verified until that regression has been executed successfully.
+
+## Repository structure
+
+```text
+rtl/
+├── core/       # single-cycle + in-order building blocks
+├── ooo/        # superscalar out-of-order microarchitecture
+└── riscv_pkg.sv
+
+tb/
+├── assertions/
+├── unit/
+└── uvm/
+    ├── imem/
+    ├── ooo_imem/
+    ├── dmem/
+    ├── retire/
+    ├── ooo_retire/
+    ├── interfaces/
+    ├── refmodel/
+    ├── scoreboard/
+    ├── coverage/
+    ├── env/
+    ├── sequences/
+    ├── tests/
+    └── top/
+
+docs/
+├── UVM_DESIGN_NOTES.md
+└── OOO_ARCHITECTURE.md
+```
