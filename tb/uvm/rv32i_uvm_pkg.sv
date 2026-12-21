@@ -26,6 +26,7 @@ package rv32i_uvm_pkg;
     `include "rv32i_ref_model.sv"
     `include "rv32i_scoreboard.sv"
     `include "rv32i_coverage.sv"
+    `include "rv32i_microarch_coverage.sv"
 
     `include "rv32i_env.sv"
     `include "imem_smoke_sequence.sv"
