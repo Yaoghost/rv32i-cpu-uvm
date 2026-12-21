@@ -1,4 +1,4 @@
-.PHONY: alu regfile imm decoder control cpu rv32i-regression misaligned trap system control-flow pipeline-regs pipeline pipeline-hazards pipeline-control pipeline-assertions uvm-imem uvm-test uvm-memory uvm-arithmetic uvm-forwarding uvm-branch uvm-jump uvm-random-alu uvm-coverage-closure uvm-regression clean
+.PHONY: alu regfile imm decoder control cpu rv32i-regression misaligned trap system control-flow pipeline-regs pipeline pipeline-hazards pipeline-control pipeline-assertions uvm-imem uvm-test uvm-memory uvm-arithmetic uvm-forwarding uvm-branch uvm-jump uvm-random-alu uvm-coverage-closure uvm-microarch-closure uvm-regression clean
 
 alu:
 	xrun -sv rtl/riscv_pkg.sv rtl/core/alu.sv tb/unit/alu_tb.sv
@@ -300,6 +300,9 @@ uvm-random-alu:
 uvm-coverage-closure:
 	$(MAKE) uvm-test TEST=rv32i_coverage_closure_test
 
+uvm-microarch-closure:
+	$(MAKE) uvm-test TEST=rv32i_microarch_closure_test
+
 uvm-regression:
 	$(MAKE) clean
 	$(MAKE) uvm-memory
@@ -315,3 +318,5 @@ uvm-regression:
 	$(MAKE) uvm-random-alu
 	$(MAKE) clean
 	$(MAKE) uvm-coverage-closure
+	$(MAKE) clean
+	$(MAKE) uvm-microarch-closure
