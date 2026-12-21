@@ -13,10 +13,7 @@ module ooo_alu_execution_unit
     output logic     branch_taken,
     output word_t    branch_target,
     output logic     branch_mispredict,
-    output word_t    recovery_pc,
-
-    input  logic     predicted_taken,
-    input  word_t    predicted_target
+    output word_t    recovery_pc
 );
 
     word_t operand_a;
@@ -94,9 +91,9 @@ module ooo_alu_execution_unit
         branch_target        = actual_target;
 
         branch_mispredict = branch_resolve_valid &&
-                            ((predicted_taken != actual_taken) ||
-                             (actual_taken && predicted_taken &&
-                              (predicted_target != actual_target)));
+                            ((uop.predicted_taken != actual_taken) ||
+                             (actual_taken && uop.predicted_taken &&
+                              (uop.predicted_target != actual_target)));
 
         recovery_pc = actual_target;
 
