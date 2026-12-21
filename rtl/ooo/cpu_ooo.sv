@@ -102,13 +102,12 @@ module cpu_ooo
         .uop              (raw_uop1)
     );
 
-    // A control-flow instruction is a dispatch boundary. This keeps the
-    // checkpoint exact and prevents a same-bundle younger instruction from
-    // crossing the control instruction before its speculative state exists.
+    // Lane 1 is valid whenever the frontend did not predict lane 0 taken.
+    // If lane 0 later mispredicts, lane 1 is younger and is removed by ROB,
+    // IQ/LSQ, RAT, and checkpoint recovery.
     always_comb begin
         lane_valid0 = fetch_valid0;
-        lane_valid1 = fetch_valid1 &&
-                      !(raw_uop0.branch || raw_uop0.jump);
+        lane_valid1 = fetch_valid1;
     end
 
     // ------------------------------------------------------------------
@@ -395,10 +394,12 @@ module cpu_ooo
     // ------------------------------------------------------------------
     // Branch checkpoints
     // ------------------------------------------------------------------
-    phys_reg_t checkpoint_map_after [0:REG_COUNT-1];
-    logic [PHYS_REG_COUNT-1:0] checkpoint_free_after;
-    logic checkpoint_valid;
-    rob_idx_t checkpoint_rob_idx;
+    phys_reg_t checkpoint_map_lane0 [0:REG_COUNT-1];
+    phys_reg_t checkpoint_map_lane1 [0:REG_COUNT-1];
+    logic [PHYS_REG_COUNT-1:0] checkpoint_free_lane0;
+    logic [PHYS_REG_COUNT-1:0] checkpoint_free_lane1;
+    logic checkpoint_valid0, checkpoint_valid1;
+    rob_idx_t checkpoint_rob_idx0, checkpoint_rob_idx1;
 
     logic checkpoint_release_valid;
     rob_idx_t checkpoint_release_idx;
@@ -409,52 +410,59 @@ module cpu_ooo
     logic [PHYS_REG_COUNT-1:0] checkpoint_recover_free_mask;
 
     always_comb begin
-        for (int r = 0; r < REG_COUNT; r++)
-            checkpoint_map_after[r] = speculative_map[r];
+        // Base state includes any same-cycle older commits.
+        checkpoint_free_lane0 = free_mask_state;
 
-        if (rename_write0)
-            checkpoint_map_after[raw_uop0.rd] = alloc_prd0;
-        if (rename_write1)
-            checkpoint_map_after[raw_uop1.rd] = alloc_prd1;
-
-        checkpoint_map_after[0] = '0;
-
-        checkpoint_free_after = free_mask_state;
-
-        // Same-cycle commits are older than any newly dispatched branch.
         if (commit_valid0 && commit_uop0.reg_write &&
             (commit_uop0.old_prd >= REG_COUNT))
-            checkpoint_free_after[commit_uop0.old_prd] = 1'b1;
+            checkpoint_free_lane0[commit_uop0.old_prd] = 1'b1;
 
         if (commit_valid1 && commit_uop1.reg_write &&
             (commit_uop1.old_prd >= REG_COUNT))
-            checkpoint_free_after[commit_uop1.old_prd] = 1'b1;
+            checkpoint_free_lane0[commit_uop1.old_prd] = 1'b1;
 
-        if (rename_write0)
-            checkpoint_free_after[alloc_prd0] = 1'b0;
-        if (rename_write1)
-            checkpoint_free_after[alloc_prd1] = 1'b0;
+        for (int r = 0; r < REG_COUNT; r++)
+            checkpoint_map_lane0[r] = speculative_map[r];
 
-        checkpoint_valid   = 1'b0;
-        checkpoint_rob_idx = '0;
-
-        if (dispatch0 && (renamed_uop0.branch || renamed_uop0.jump)) begin
-            checkpoint_valid   = 1'b1;
-            checkpoint_rob_idx = renamed_uop0.rob_idx;
-        end else if (dispatch1 &&
-                     (renamed_uop1.branch || renamed_uop1.jump)) begin
-            checkpoint_valid   = 1'b1;
-            checkpoint_rob_idx = renamed_uop1.rob_idx;
+        // Lane-0 checkpoint represents state immediately after lane 0.
+        if (rename_write0) begin
+            checkpoint_map_lane0[raw_uop0.rd] = alloc_prd0;
+            checkpoint_free_lane0[alloc_prd0] = 1'b0;
         end
+        checkpoint_map_lane0[0] = '0;
+
+        // Lane-1 checkpoint represents state after both lanes.
+        for (int r = 0; r < REG_COUNT; r++)
+            checkpoint_map_lane1[r] = checkpoint_map_lane0[r];
+
+        checkpoint_free_lane1 = checkpoint_free_lane0;
+
+        if (rename_write1) begin
+            checkpoint_map_lane1[raw_uop1.rd] = alloc_prd1;
+            checkpoint_free_lane1[alloc_prd1] = 1'b0;
+        end
+        checkpoint_map_lane1[0] = '0;
+
+        checkpoint_valid0   = dispatch0 &&
+                              (renamed_uop0.branch || renamed_uop0.jump);
+        checkpoint_rob_idx0 = renamed_uop0.rob_idx;
+
+        checkpoint_valid1   = dispatch1 &&
+                              (renamed_uop1.branch || renamed_uop1.jump);
+        checkpoint_rob_idx1 = renamed_uop1.rob_idx;
     end
 
     rename_checkpoint_buffer u_checkpoints (
         .clk                  (clk),
         .rst_n                (rst_n),
-        .checkpoint_valid     (checkpoint_valid),
-        .checkpoint_rob_idx   (checkpoint_rob_idx),
-        .checkpoint_map       (checkpoint_map_after),
-        .checkpoint_free_mask (checkpoint_free_after),
+        .checkpoint_valid0     (checkpoint_valid0),
+        .checkpoint_rob_idx0   (checkpoint_rob_idx0),
+        .checkpoint_map0       (checkpoint_map_lane0),
+        .checkpoint_free_mask0 (checkpoint_free_lane0),
+        .checkpoint_valid1     (checkpoint_valid1),
+        .checkpoint_rob_idx1   (checkpoint_rob_idx1),
+        .checkpoint_map1       (checkpoint_map_lane1),
+        .checkpoint_free_mask1 (checkpoint_free_lane1),
         .release_valid        (checkpoint_release_valid),
         .release_rob_idx      (checkpoint_release_idx),
         .recover_valid        (checkpoint_recover_req),
